@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+    th:fragment="layout(pageContent)">
+
+<head th:replace="~{fragments/header :: head(${title != null ? title : 'Nhân viên'})}"></head>
+
+<body>
+    <div class="admin-v2" style="height:auto; min-height:100vh; overflow:visible;">
+        <div class="adm-topbar">
+            <div style="display:flex; align-items:center; gap:16px;">
+                <a th:href="@{/employee/sell-ticket}"><img th:src="@{/images/logo.png}" alt="Le Conte"
+                        class="adm-logo"></a>
+            </div>
+            <div class="adm-topbar-right">
+                <span sec:authentication="name"></span>
+                <a th:href="@{/profile}" class="adm-btn adm-btn-secondary"
+                    style="background:transparent;border-color:#3C3E52;color:#fff;padding:6px 12px;">Tài khoản</a>
+                <form th:action="@{/logout}" method="post" style="margin:0;">
+                    <button type="submit" class="adm-btn adm-btn-secondary"
+                        style="background:transparent;border-color:#3C3E52;color:#fff;padding:6px 12px;">Đăng
+                        xuất</button>
+                </form>
+            </div>
+        </div>
+        <main class="adm-main" style="max-width:1600px; margin:0 auto; overflow-y:visible;">
+            <th:block th:replace="${pageContent}"></th:block>
+        </main>
+    </div>
+</body>
+
+</html>

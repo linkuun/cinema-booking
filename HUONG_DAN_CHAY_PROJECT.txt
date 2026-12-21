@@ -1,0 +1,45 @@
+====================================================
+      HƯỚNG DẪN CÀI ĐẶT VÀ CHẠY PROJECT CINEMA
+====================================================
+
+1. YÊU CẦU HỆ THỐNG
+   - Java 17 (JDK 17)
+   - Maven (Có thể dùng ./mvnw có sẵn trong thư mục)
+   - SQL Server
+
+2. THIẾT LẬP DATABASE
+   Bước 1: Mở SQL Server Management Studio (SSMS).
+   Bước 2: Tạo database mới bằng lệnh:
+           CREATE DATABASE CinemaBookingDB;
+   Bước 3: Mở file "database/schema.sql" bằng SSMS, đảm bảo đang chọn (USE) đúng database CinemaBookingDB và bấm Execute (F5) để tạo bảng.
+   Bước 4: Mở file "database/seed.sql" bằng SSMS, vẫn trên database CinemaBookingDB, bấm Execute (F5) để chèn dữ liệu mẫu (phim, ghế, rạp, tài khoản).
+
+3. CẤU HÌNH KẾT NỐI (Nếu cần)
+   - Mặc định project đang cấu hình password database là "123456" và user là "sa".
+   - Nếu máy bạn dùng password khác, bạn có thể tạo một file biến môi trường (hoặc set trong IDE) tên là DB_PASSWORD. Xem ví dụ trong file ".env.example".
+   - Port mặc định của web là 8083 (chỉnh trong application.properties).
+
+4. KHỞI CHẠY ỨNG DỤNG
+   Cách 1 (Dùng dòng lệnh Terminal/PowerShell):
+     - Mở Terminal ở thư mục gốc của project (chứa file pom.xml)
+     - Gõ lệnh: ./mvnw spring-boot:run
+   Cách 2 (Dùng IDE IntelliJ / Eclipse):
+     - Mở class CinemaBookingApplication.java và nhấn Run.
+
+5. TRUY CẬP VÀ KIỂM TRA
+   - Mở trình duyệt web và truy cập: http://localhost:8083
+   
+   - Danh sách tài khoản có sẵn (từ file seed.sql):
+     + [QUẢN TRỊ VIÊN]  Email: admin@cinema.com   / Pass: 123456
+     + [NHÂN VIÊN]      Email: staff@cinema.com   / Pass: 123456
+     + [KHÁCH HÀNG]     Email: user1@cinema.com   / Pass: 123456
+                         (Có từ user1 đến user20@cinema.com)
+
+====================================================
+CHÚC BẠN THÀNH CÔNG!
+====================================================
+
+$env:PAYOS_CLIENT_ID = "4e13fa28-594e-4276-8100-bb211ba7200c"
+$env:PAYOS_API_KEY = "7c569eeb-6749-4fad-b979-5c6e60330aa8"
+$env:PAYOS_CHECKSUM_KEY = "4059a03fab3c3d7fd7b8ae0c839ecb66dc06fd3388a68d2985ca4db112cc9ba8"
+.\mvnw.cmd spring-boot:run

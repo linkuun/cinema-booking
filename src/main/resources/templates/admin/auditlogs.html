@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title></title>
+</head>
+
+<body>
+    <div th:replace="~{fragments/dashboard-layout-v2 :: layout(~{::main-content})}">
+        <th:block th:fragment="main-content">
+
+            <div class="adm-page-head">
+            </div>
+
+            <div class="adm-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:180px;">Thời gian</th>
+                            <th>Người thực hiện</th>
+                            <th style="width:140px;">Hành động</th>
+                            <th>Chi tiết</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="l : ${logs}">
+                            <td class="adm-mono" th:text="${#temporals.format(l.createdAt, 'dd/MM/yyyy HH:mm:ss')}">
+                            </td>
+                            <td th:text="${l.user != null ? l.user.fullName : 'Hệ thống'}"></td>
+                            <td>
+                                <span class="adm-badge g1" th:if="${l.action == 'CREATE_TICKET'}">Bán vé</span>
+                                <span class="adm-badge g2" th:if="${l.action == 'CHECK_IN'}">Check-in</span>
+                                <span class="adm-badge g2"
+                                    th:if="${l.action != 'CREATE_TICKET' and l.action != 'CHECK_IN'}"
+                                    th:text="${l.action}"></span>
+                            </td>
+                            <td th:text="${l.details}"></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(logs)}">
+                            <td colspan="4" style="text-align:center;color:var(--ink-faint);padding:24px;">Chưa có nhật
+                                ký nào.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </th:block>
+    </div>
+</body>
+
+</html>

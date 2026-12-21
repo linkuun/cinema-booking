@@ -1,0 +1,1903 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+.admin-v2 {
+    height: 100vh;
+    overflow: hidden;
+    --navy: #0F1B33;
+    --navy-soft: #1E2A47;
+    --bg: #F1F2F6;
+    --surface: #FFFFFF;
+    --ink: #0F1B33;
+    --ink-soft: #5B5F73;
+    --ink-faint: #9498A8;
+    --border: #E3E5EC;
+    --accent: #C8862E;
+    --accent-deep: #8B5A1A;
+    --accent-soft: #FBEEDA;
+    --danger: #C0463A;
+    --danger-soft: #FBEAE8;
+    --success: #2E8B57;
+    --success-soft: #E9F5EE;
+    --warn-bg: #FFF4DA;
+    --warn-border: #EFCF8B;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(15, 27, 51, .06), 0 8px 24px -12px rgba(15, 27, 51, .12);
+
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+}
+
+.admin-v2 h1,
+.admin-v2 h2,
+.admin-v2 h3,
+.admin-v2 .adm-num {
+    font-family: 'Space Grotesk', sans-serif;
+}
+
+.admin-v2 .adm-mono {
+    font-family: 'IBM Plex Mono', monospace;
+}
+
+/* ===== Topbar — Navy đậm ===== */
+.admin-v2 .adm-topbar {
+    background: var(--navy);
+    color: #fff;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.admin-v2 .adm-topbar .adm-logo {
+    height: 30px;
+}
+
+.admin-v2 .adm-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 13px;
+    color: #B7BACB;
+}
+
+.admin-v2 .adm-topbar-right .adm-date {
+    font-family: 'IBM Plex Mono', monospace;
+    color: #fff;
+}
+
+.admin-v2 .adm-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--navy-soft);
+    border: 1px solid #3C3E52;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+}
+
+/* ===== Body: sidebar + main ===== */
+.admin-v2 .adm-body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+.admin-v2 .adm-sidebar {
+    width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.admin-v2 .adm-sidebar .menu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex: 0 0 auto;
+}
+
+.admin-v2 .adm-sidebar .menu li {
+    margin-bottom: 10px;
+}
+
+.admin-v2 .adm-sidebar .menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border-radius: 10px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 14.5px;
+    font-weight: 500;
+}
+
+.admin-v2 .adm-sidebar .menu a i {
+    font-size: 1.1em;
+}
+
+.admin-v2 .adm-sidebar .menu a:hover {
+    background: var(--bg);
+    color: var(--ink);
+}
+
+.admin-v2 .adm-sidebar .menu a.active {
+    background: var(--navy);
+    color: #fff;
+}
+
+.admin-v2 .adm-sidebar .menu a i {
+    width: 1.1em;
+    text-align: center;
+}
+
+.admin-v2 .adm-sidebar-footer {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.admin-v2 .adm-sidebar-footer .email {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-faint);
+    margin-bottom: 10px;
+}
+
+.admin-v2 .adm-main {
+    flex: 1;
+    padding: 32px 40px;
+    max-width: 1600px;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.admin-v2 .adm-page-head {
+    margin-bottom: 24px;
+}
+
+.admin-v2 .adm-page-head h1 {
+    margin: 0 0 4px;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.admin-v2 .adm-page-head p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 13.5px;
+}
+
+.admin-v2 .adm-section-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 32px 0 14px;
+}
+
+.admin-v2 .adm-section-title h2 {
+    font-size: 16px;
+    margin: 0;
+    font-weight: 600;
+}
+
+/* ===== Nút bấm — Navy làm chủ đạo, vàng chỉ là điểm nhấn phụ ===== */
+.admin-v2 .adm-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    border: 1px solid transparent;
+}
+
+.admin-v2 .adm-btn-primary {
+    background: var(--navy);
+    color: #fff;
+}
+
+.admin-v2 .adm-btn-primary:hover {
+    background: var(--navy-soft);
+}
+
+.admin-v2 .adm-btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--border);
+}
+
+.admin-v2 .adm-btn-secondary:hover {
+    background: var(--bg);
+}
+
+.admin-v2 .adm-btn-accent {
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+}
+
+/* ===== Thẻ thống kê kiểu "cuống vé" ===== */
+.admin-v2 .adm-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+}
+
+.admin-v2 .adm-stat-card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px 18px 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+}
+
+.admin-v2 .adm-stat-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-left: 2px dashed var(--border);
+}
+
+.admin-v2 .adm-stat-card .hole {
+    position: absolute;
+    left: -7px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+}
+
+.admin-v2 .adm-stat-card .hole.top {
+    top: -7px;
+}
+
+.admin-v2 .adm-stat-card .hole.bottom {
+    bottom: -7px;
+}
+
+.admin-v2 .adm-stat-label {
+    font-size: 11.5px;
+    letter-spacing: .03em;
+    color: var(--ink-soft);
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-left: 8px;
+}
+
+.admin-v2 .adm-stat-num {
+    font-size: 23px;
+    font-weight: 700;
+    margin-left: 8px;
+    line-height: 1.1;
+}
+
+.admin-v2 .adm-stat-num .unit {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    margin-left: 2px;
+}
+
+/* ===== Khối cảnh báo ===== */
+.admin-v2 .adm-alert-block {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-radius: var(--radius);
+    padding: 20px 24px 6px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 26px;
+}
+
+.admin-v2 .adm-alert-block h3 {
+    font-size: 13.5px;
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-v2 .adm-alert-block h3 .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--danger);
+    display: inline-block;
+}
+
+.admin-v2 .adm-alert-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 16px;
+}
+
+.admin-v2 .adm-alert-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    background: rgba(255, 255, 255, .6);
+    border: 1px solid rgba(239, 207, 139, .7);
+    border-radius: 10px;
+    margin-bottom: 7px;
+    font-size: 12.5px;
+}
+
+.admin-v2 .adm-pill {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.admin-v2 .adm-pill.danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.admin-v2 .adm-pill.mid {
+    background: #FDEFDD;
+    color: #9C5B12;
+}
+
+/* ===== Card chung (biểu đồ, bảng) ===== */
+.admin-v2 .adm-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px 22px;
+}
+
+.admin-v2 .adm-chart-wrap {
+    height: 260px;
+}
+
+/* ===== Bảng ===== */
+.admin-v2 table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.admin-v2 thead th {
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 600;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.admin-v2 thead th a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.admin-v2 tbody td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.admin-v2 tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.admin-v2 tbody tr:hover {
+    background: #FAFAFC;
+}
+
+/* ===== Badge nhóm phim — đồng bộ ===== */
+.admin-v2 .adm-badge {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.admin-v2 .adm-badge.g1 {
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+}
+
+.admin-v2 .adm-badge.g2 {
+    background: #EAEBF4;
+    color: #4A4D66;
+}
+
+.admin-v2 .adm-badge.g3 {
+    background: #EDEFF3;
+    color: var(--ink-soft);
+}
+
+@media (max-width: 1100px) {
+    .admin-v2 .adm-stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ===== Trang Quản Lý Phim ===== */
+.admin-v2 .adm-filter-bar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.admin-v2 .adm-filter-bar input,
+.admin-v2 .adm-filter-bar select {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13.5px;
+    color: var(--ink);
+    background: var(--surface);
+}
+
+.admin-v2 .adm-filter-bar input {
+    flex: 1;
+    min-width: 200px;
+}
+
+.admin-v2 .adm-filter-bar input:focus,
+.admin-v2 .adm-filter-bar select:focus {
+    outline: none;
+    border-color: var(--navy);
+}
+
+.admin-v2 .adm-status-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.admin-v2 .adm-status-badge.showing {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.admin-v2 .adm-status-badge.upcoming {
+    background: #EAEBF4;
+    color: #4A4D66;
+}
+
+.admin-v2 .adm-status-badge.ended {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.admin-v2 .adm-age-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--navy);
+    color: #fff;
+}
+
+/* ===== Popup chi tiết phim — giữa màn hình ===== */
+.admin-v2 .adm-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 27, 51, 0.5);
+    z-index: 300;
+    align-items: center;
+    justify-content: center;
+}
+
+.admin-v2 .adm-modal-overlay.open {
+    display: flex;
+}
+
+.admin-v2 .adm-modal-box {
+    position: relative;
+    width: 560px;
+    max-width: 92vw;
+    max-height: 86vh;
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: 0 25px 60px rgba(15, 27, 51, 0.35);
+    overflow-y: auto;
+    opacity: 0;
+    transform: scale(0.96);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-v2 .adm-modal-overlay.open .adm-modal-box {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.admin-v2 .adm-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 20px 22px 16px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    z-index: 2;
+}
+
+.admin-v2 .adm-modal-close {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.admin-v2 .adm-modal-close:hover {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.admin-v2 .adm-modal-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 65px;
+    background: var(--surface);
+    z-index: 2;
+}
+
+.admin-v2 .adm-modal-tab {
+    flex: 1;
+    padding: 10px 6px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-faint);
+    border-bottom: 2px solid transparent;
+}
+
+.admin-v2 .adm-modal-tab.active {
+    color: var(--navy);
+    border-bottom-color: var(--navy);
+}
+
+.admin-v2 .adm-modal-tab.danger.active {
+    color: var(--danger);
+    border-bottom-color: var(--danger);
+}
+
+.admin-v2 .adm-modal-tab-content {
+    display: none;
+    padding: 20px 22px 24px;
+}
+
+.admin-v2 .adm-modal-tab-content.active {
+    display: block;
+}
+
+.admin-v2 .adm-form-group {
+    margin-bottom: 12px;
+}
+
+.admin-v2 .adm-form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+}
+
+.admin-v2 .adm-form-group input,
+.admin-v2 .adm-form-group select,
+.admin-v2 .adm-form-group textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13.5px;
+    color: var(--ink);
+    box-sizing: border-box;
+}
+
+.admin-v2 .adm-form-group input:focus,
+.admin-v2 .adm-form-group select:focus,
+.admin-v2 .adm-form-group textarea:focus {
+    outline: none;
+    border-color: var(--navy);
+}
+
+.admin-v2 .adm-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 12px;
+}
+
+.admin-v2 .adm-form-grid .span2 {
+    grid-column: span 2;
+}
+
+.admin-v2 .adm-btn-danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid var(--danger);
+}
+
+.admin-v2 .adm-btn-danger:hover {
+    background: var(--danger);
+    color: #fff;
+}
+
+/* ===== Toast riêng cho khu vực admin/staff — tông trắng/navy thay vì xanh rêu/vàng ===== */
+.toast-container.toast-admin .toast {
+    background: #FFFFFF;
+    border: 1px solid #E3E5EC;
+    border-left: 4px solid #0F1B33;
+    color: #0F1B33;
+    font-family: 'Inter', sans-serif;
+    box-shadow: 0 10px 30px rgba(15, 27, 51, 0.18);
+}
+
+.toast-container.toast-admin .toast.toast-success {
+    border-color: #2E8B57;
+    border-left-color: #2E8B57;
+}
+
+.toast-container.toast-admin .toast.toast-error {
+    border-color: #C0463A;
+    border-left-color: #C0463A;
+}
+
+.admin-v2 .adm-required {
+    color: var(--danger);
+    margin-left: 2px;
+}
+
+.admin-v2 .adm-field-error {
+    border-color: var(--danger) !important;
+    background: var(--danger-soft);
+}
+
+.admin-v2 .adm-field-error-msg {
+    color: var(--danger);
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+/* ===== Timeline Lịch Chiếu ===== */
+.admin-v2 .adm-date-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-v2 .adm-date-nav a.adm-btn-secondary {
+    padding: 9px 12px;
+}
+
+.admin-v2 .adm-date-nav input[type="date"] {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--surface);
+}
+
+.admin-v2 .adm-timeline-room {
+    display: flex;
+    align-items: stretch;
+    margin-bottom: 10px;
+}
+
+.admin-v2 .adm-timeline-room-label {
+    width: 90px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+}
+
+.admin-v2 .adm-timeline-track {
+    position: relative;
+    flex: 1;
+    height: 44px;
+    background: var(--bg);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.admin-v2 .adm-timeline-block {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: var(--accent-deep);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: transform 0.1s ease;
+}
+
+.admin-v2 .adm-timeline-block:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+.admin-v2 .adm-timeline-block.degraded {
+    background: #F1EAF4;
+    border-color: #8B5CF6;
+    color: #5B21B6;
+}
+
+.admin-v2 .adm-timeline-ruler {
+    display: flex;
+    margin-left: 90px;
+    font-size: 10.5px;
+    color: var(--ink-faint);
+    font-family: 'IBM Plex Mono', monospace;
+    margin-bottom: 6px;
+}
+
+.admin-v2 .adm-timeline-ruler span {
+    flex: 1;
+}
+
+.admin-v2 .adm-detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.admin-v2 .adm-detail-row:last-child {
+    border-bottom: none;
+}
+
+.admin-v2 .adm-detail-row .label {
+    color: var(--ink-soft);
+}
+
+.admin-v2 .adm-detail-row .value {
+    font-weight: 600;
+}
+
+
+/* ===== Trang Giá Vé ===== */
+.admin-v2 .adm-price-cell {
+    cursor: pointer;
+    padding: 4px 0;
+}
+
+.admin-v2 .adm-price-display {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.admin-v2 .adm-price-edit {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.admin-v2 .adm-price-edit input {
+    width: 100px;
+    padding: 5px 8px;
+    border: 1px solid var(--navy);
+    border-radius: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    text-align: center;
+    font-size: 13px;
+}
+
+.admin-v2 .adm-icon-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.admin-v2 .adm-icon-btn.confirm {
+    background: var(--success-soft);
+    border-color: var(--success);
+    color: var(--success);
+}
+
+.admin-v2 .adm-icon-btn.cancel {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.admin-v2 .adm-seat-map {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.admin-v2 .adm-seat-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.admin-v2 .adm-seat-row-label {
+    width: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    text-align: center;
+}
+
+.admin-v2 .adm-seat {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 11px;
+    cursor: pointer;
+    color: var(--ink-soft);
+}
+
+.admin-v2 .adm-seat.vip {
+    border-color: var(--accent);
+    color: var(--accent-deep);
+}
+
+.admin-v2 .adm-seat.couple {
+    width: 64px;
+    border-color: #8B5CF6;
+    color: #5B21B6;
+}
+
+.admin-v2 .adm-seat.selected {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+}
+
+.admin-v2 .adm-seat.taken {
+    background: var(--bg);
+    color: var(--ink-faint);
+    cursor: not-allowed;
+    border-style: dashed;
+}
+
+.admin-v2 .adm-seat-legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.admin-v2 .adm-seat-legend i {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+/* ===================== Employee - Sell Ticket flow (adm- namespace) ===================== */
+
+.admin-v2 .adm-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    text-decoration: none;
+    margin-bottom: 16px;
+}
+
+.admin-v2 .adm-back-link:hover {
+    color: var(--navy);
+}
+
+/* --- Movie picker grid --- */
+.admin-v2 .adm-movie-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 18px;
+}
+
+.admin-v2 .adm-movie-card {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: var(--shadow);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.admin-v2 .adm-movie-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 8px rgba(15, 27, 51, .1), 0 16px 32px -14px rgba(15, 27, 51, .22);
+}
+
+.admin-v2 .adm-movie-card .adm-movie-poster {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    background: var(--bg);
+    overflow: hidden;
+}
+
+.admin-v2 .adm-movie-card .adm-movie-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.admin-v2 .adm-movie-card .adm-movie-poster::after {
+    content: "Chọn Suất";
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(0deg, rgba(15, 27, 51, .88), rgba(15, 27, 51, 0));
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .15s ease, transform .15s ease;
+}
+
+.admin-v2 .adm-movie-card:hover .adm-movie-poster::after {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.admin-v2 .adm-movie-card .adm-movie-body {
+    padding: 10px 12px 12px;
+}
+
+.admin-v2 .adm-movie-card .adm-movie-title {
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.35;
+    margin-bottom: 6px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.admin-v2 .adm-movie-card .adm-movie-meta {
+    font-size: 12px;
+    color: var(--ink-faint);
+}
+
+/* --- Movie header (chọn suất screen) --- */
+.admin-v2 .adm-movie-header {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.admin-v2 .adm-movie-header .adm-movie-header-poster {
+    width: 120px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+.admin-v2 .adm-movie-header .adm-movie-header-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.admin-v2 .adm-movie-header-text .adm-eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--accent-deep);
+    margin-bottom: 4px;
+}
+
+.admin-v2 .adm-movie-header-text h1 {
+    font-size: 24px;
+    margin-bottom: 4px;
+}
+
+.admin-v2 .adm-movie-header-text .adm-movie-sub {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 10px;
+}
+
+.admin-v2 .adm-movie-header-text p.adm-movie-desc {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    max-width: 620px;
+    margin-bottom: 10px;
+}
+
+.admin-v2 .adm-movie-header-text .adm-movie-crew {
+    font-size: 12.5px;
+    color: var(--ink-faint);
+}
+
+.admin-v2 .adm-movie-header-text .adm-movie-crew p {
+    margin-bottom: 3px;
+}
+
+/* --- Date tabs --- */
+.admin-v2 .adm-date-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    margin-bottom: 18px;
+    padding-bottom: 4px;
+}
+
+.admin-v2 .adm-date-tab {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.admin-v2 .adm-date-tab.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+}
+
+/* --- Room / showtime blocks --- */
+.admin-v2 .adm-room-block {
+    margin-bottom: 18px;
+}
+
+.admin-v2 .adm-room-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.admin-v2 .adm-room-title small {
+    color: var(--ink-faint);
+    font-size: 12px;
+}
+
+.admin-v2 .adm-showtime-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.admin-v2 .adm-showtime-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 84px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    transition: border-color .15s ease, background .15s ease;
+}
+
+.admin-v2 .adm-showtime-btn small {
+    font-weight: 500;
+    font-size: 11px;
+    color: var(--ink-faint);
+}
+
+.admin-v2 .adm-showtime-btn:not(.sold-out):hover {
+    border-color: var(--navy);
+    background: var(--bg);
+}
+
+.admin-v2 .adm-showtime-btn.sold-out {
+    opacity: .5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* --- Seat map (employee walk-in) --- */
+.admin-v2 .adm-seat-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 24px;
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .admin-v2 .adm-seat-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-v2 .adm-seat-map-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px 16px;
+}
+
+.admin-v2 .adm-screen-curve {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.admin-v2 .adm-screen-curve svg {
+    display: block;
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+}
+
+.admin-v2 .adm-screen-curve p {
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-top: 4px;
+}
+
+.admin-v2 .adm-seat-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.admin-v2 .adm-row-label {
+    width: 18px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-faint);
+    text-align: center;
+}
+
+/* Seat buttons: giữ nguyên tên class 'seat'/'taken'/'VIP'/'COUPLE'/'selected' vì seat-selection.js
+   (dùng chung với trang khách hàng) hardcode các tên này — chỉ scope lại giao diện trong .admin-v2 */
+.admin-v2 .adm-seat-grid .seat {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color .12s ease, background .12s ease, color .12s ease;
+}
+
+.admin-v2 .adm-seat-grid .seat:not(.taken):hover {
+    border-color: var(--navy);
+}
+
+.admin-v2 .adm-seat-grid .seat.VIP {
+    border-color: var(--accent);
+    color: var(--accent-deep);
+}
+
+.admin-v2 .adm-seat-grid .seat.COUPLE {
+    width: 64px;
+    border-color: var(--accent);
+    color: var(--accent-deep);
+}
+
+.admin-v2 .adm-seat-grid .seat.selected {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+}
+
+.admin-v2 .adm-seat-grid .seat.taken {
+    background: var(--border);
+    border-color: var(--border);
+    color: var(--ink-faint);
+    cursor: not-allowed;
+}
+
+.admin-v2 .adm-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+    margin-top: 24px;
+    font-size: 12px;
+    color: var(--ink-soft);
+}
+
+.admin-v2 .adm-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.admin-v2 .adm-legend i {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    display: inline-block;
+}
+
+.admin-v2 .adm-legend .lg-vip i {
+    border-color: var(--accent);
+}
+
+.admin-v2 .adm-legend .lg-couple i {
+    border-color: var(--accent);
+    width: 26px;
+}
+
+.admin-v2 .adm-legend .lg-selected i {
+    background: var(--navy);
+    border-color: var(--navy);
+}
+
+.admin-v2 .adm-legend .lg-taken i {
+    background: var(--border);
+    border-color: var(--border);
+}
+
+/* --- Ticket summary panel (reuses adm-card + adm-detail-row) --- */
+.admin-v2 .adm-summary-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0 4px;
+    margin-top: 6px;
+    border-top: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--navy);
+}
+
+.admin-v2 .adm-staff-note {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--accent-deep);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.admin-v2 .adm-detail-row .booking-info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    padding: 2px 0;
+}
+
+.admin-v2 .adm-detail-row .booking-info-row:first-of-type {
+    padding-top: 0;
+}
+
+.admin-v2 .adm-room-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    background: var(--navy-soft);
+    color: #fff;
+}
+
+/* ===================== Employee - Check-in & Receipt (adm- namespace) ===================== */
+
+.admin-v2 .adm-pill.success {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.admin-v2 .adm-pill.neutral {
+    background: var(--bg);
+    color: var(--ink-soft);
+    border: 1px solid var(--border);
+}
+
+/* --- Order (ticket) lookup result card --- */
+.admin-v2 .adm-order-card {
+    margin-bottom: 16px;
+}
+
+.admin-v2 .adm-order-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+}
+
+.admin-v2 .adm-order-head .adm-order-code {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+
+.admin-v2 .adm-order-notice {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.admin-v2 .adm-order-notice.danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.admin-v2 .adm-order-notice.success {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+/* --- Receipt / Biên nhận --- */
+.admin-v2 .adm-receipt-wrap {
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+.admin-v2 .adm-receipt-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+.admin-v2 .adm-receipt-head {
+    background: var(--navy);
+    color: #fff;
+    padding: 28px 24px;
+    text-align: center;
+}
+
+.admin-v2 .adm-receipt-head .adm-receipt-eyebrow {
+    font-size: 12px;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    opacity: .75;
+    margin-bottom: 6px;
+}
+
+.admin-v2 .adm-receipt-head h1 {
+    font-size: 22px;
+    margin: 0;
+}
+
+.admin-v2 .adm-receipt-perf {
+    position: relative;
+    height: 22px;
+    background: var(--surface);
+}
+
+.admin-v2 .adm-receipt-perf::before,
+.admin-v2 .adm-receipt-perf::after {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    background: var(--bg);
+    border-radius: 50%;
+    top: 0;
+}
+
+.admin-v2 .adm-receipt-perf::before {
+    left: -11px;
+}
+
+.admin-v2 .adm-receipt-perf::after {
+    right: -11px;
+}
+
+.admin-v2 .adm-receipt-perf-line {
+    position: absolute;
+    top: 11px;
+    left: 20px;
+    right: 20px;
+    border-top: 2px dashed var(--border);
+}
+
+.admin-v2 .adm-receipt-body {
+    padding: 24px 28px 28px;
+}
+
+.admin-v2 .adm-receipt-movie {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--navy);
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.admin-v2 .adm-receipt-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.admin-v2 .adm-receipt-grid .adm-receipt-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--ink-faint);
+    margin-bottom: 4px;
+}
+
+.admin-v2 .adm-receipt-grid .adm-receipt-value {
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.admin-v2 .adm-receipt-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 16px;
+    border-top: 2px solid var(--border);
+}
+
+.admin-v2 .adm-receipt-total .label {
+    font-weight: 600;
+}
+
+.admin-v2 .adm-receipt-total .value {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent-deep);
+}
+
+.admin-v2 .adm-receipt-qr-wrap {
+    text-align: center;
+    margin-top: 24px;
+}
+
+.admin-v2 .adm-receipt-qr-wrap #qr-code {
+    display: inline-block;
+    padding: 12px;
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+}
+
+.admin-v2 .adm-receipt-qr-wrap .adm-receipt-code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 18px;
+    letter-spacing: .2em;
+    color: var(--navy);
+    font-weight: 700;
+    margin-top: 12px;
+}
+
+.admin-v2 .adm-receipt-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 24px;
+}
+
+@media print {
+
+    .admin-v2 .adm-topbar,
+    .admin-v2 .adm-back-link,
+    .admin-v2 .adm-receipt-actions,
+    .admin-v2 .adm-no-print {
+        display: none !important;
+    }
+}
+
+.admin-v2 .adm-now-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px;
+    margin-bottom: 14px;
+}
+
+/* ===================== Employee - Sell Ticket list (inline showtimes) ===================== */
+
+.admin-v2 .adm-ticket-list {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.admin-v2 .adm-ticket-row {
+    display: flex;
+    gap: 16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.admin-v2 .adm-ticket-row:last-child {
+    border-bottom: none;
+}
+
+.admin-v2 .adm-ticket-thumb {
+    position: relative;
+    width: 52px;
+    height: 72px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: linear-gradient(160deg, var(--navy), var(--navy-soft));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, .5);
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.admin-v2 .adm-ticket-thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.admin-v2 .adm-ticket-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-v2 .adm-ticket-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 2px;
+}
+
+.admin-v2 .adm-ticket-title {
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.admin-v2 .adm-ticket-meta {
+    font-size: 12px;
+    color: var(--ink-faint);
+}
+
+.admin-v2 .adm-ticket-other-date {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    text-decoration: none;
+    white-space: nowrap;
+    margin-left: auto;
+}
+
+.admin-v2 .adm-ticket-other-date:hover {
+    color: var(--navy);
+}
+
+.admin-v2 .adm-ticket-times {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.admin-v2 .adm-time-slot {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.3;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 12.5px;
+    text-decoration: none;
+}
+
+.admin-v2 .adm-time-slot:hover {
+    border-color: var(--navy);
+    background: var(--bg);
+}
+
+.admin-v2 .adm-time-slot small {
+    font-weight: 500;
+    font-size: 10.5px;
+    color: var(--ink-faint);
+}
+
+.admin-v2 .adm-time-slot.sold-out {
+    opacity: .45;
+    text-decoration: line-through;
+    pointer-events: none;
+}
+
+.admin-v2 .adm-ticket-empty {
+    font-size: 12.5px;
+    color: var(--ink-faint);
+    margin-top: 10px;
+}
+
+/* ===================== Employee - Sell Ticket + Check-in (split layout) ===================== */
+
+.admin-v2 .adm-split-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+@media (max-width: 980px) {
+    .admin-v2 .adm-split-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-v2 .adm-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.admin-v2 .adm-panel-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+}
+
+.admin-v2 .adm-panel-head h2 {
+    font-size: 15px;
+    margin: 0 0 2px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.admin-v2 .adm-panel-head p {
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    margin: 0;
+}
+
+.admin-v2 .adm-panel-body {
+    max-height: 640px;
+    overflow-y: auto;
+}
+
+.admin-v2 .adm-checkin-search {
+    display: flex;
+    gap: 8px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.admin-v2 .adm-checkin-search input {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-family: inherit;
+}
+
+.admin-v2 .adm-checkin-search button {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0 14px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.admin-v2 .adm-checkin-empty {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--ink-faint);
+    font-size: 12.5px;
+}
+
+.admin-v2 .adm-checkin-empty i {
+    font-size: 28px;
+    display: block;
+    margin-bottom: 10px;
+    opacity: .5;
+}
+
+.admin-v2 .adm-checkin-card {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.admin-v2 .adm-checkin-card:last-child {
+    border-bottom: none;
+}
+
+.admin-v2 .adm-checkin-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.admin-v2 .adm-checkin-code {
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.admin-v2 .adm-checkin-movie {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.admin-v2 .adm-checkin-meta {
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+}
+
+.admin-v2 .adm-checkin-seat-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 6px 0;
+    border-top: 1px solid var(--border);
+}
+
+.admin-v2 .adm-checkin-seat-row .seat-used {
+    color: var(--success);
+    font-weight: 600;
+}
+
+.admin-v2 .adm-checkin-seat-row .seat-pending {
+    color: var(--ink-faint);
+}
+
+.admin-v2 .adm-checkin-seat-row .seat-cancelled {
+    color: var(--danger);
+}
+
+.admin-v2 .adm-checkin-btn {
+    width: 100%;
+    margin-top: 10px;
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    padding: 10px;
+    font-weight: 700;
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+
+.admin-v2 .adm-age-badge {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 7px;
+    border-radius: 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid rgba(179, 38, 30, .18);
+}
+
+.admin-v2 button {
+    cursor: pointer;
+}
+
+.admin-v2 button:disabled {
+    cursor: not-allowed;
+}

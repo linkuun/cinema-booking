@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Tài khoản')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main>
+    <section class="screen active">
+        <div class="wrap" style="padding:4rem 2rem; display:flex; justify-content:center;">
+            <div style="width:100%; max-width:500px;">
+                <h1 class="page-title display" style="text-align:center; margin-bottom:1.5rem">Tài Khoản</h1>
+                <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+                <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+                <div class="auth-card" style="max-width:100%; box-shadow:none;">
+                    <form th:action="@{/profile/update}" method="post">
+                        <div class="form-group"><label class="form-label">Email (Tên đăng nhập)</label>
+                            <input class="form-control" th:value="${user.email}" disabled>
+                        </div>
+                        <div class="form-group"><label class="form-label">Họ và tên</label>
+                            <input name="fullName" class="form-control" th:value="${user.fullName}" required>
+                        </div>
+                        <div class="form-group"><label class="form-label">Email</label>
+                            <input name="email" type="email" class="form-control" th:value="${user.email}" required>
+                        </div>
+                        <div class="form-group"><label class="form-label">Số điện thoại</label>
+                            <input name="phone" class="form-control" th:value="${user.phone}">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg" style="width:100%">Cập Nhật</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

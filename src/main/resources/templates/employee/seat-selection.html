@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+  <div th:replace="~{fragments/staff-layout :: layout(~{::main-content})}">
+    <main th:fragment="main-content" class="fade-in-up">
+
+      <a th:href="@{/employee/movies/{id}(id=${movie.id})}" class="adm-back-link"><i class="bi bi-arrow-left"></i> Chọn
+        suất khác</a>
+
+      <div class="adm-page-head">
+        <div>
+          <h1>Chọn chỗ ngồi</h1>
+          <p
+            th:text="${movie.title} + ' · ' + ${#temporals.format(showtime.startTime, 'dd/MM/yyyy')} + ' · Phòng ' + ${screen.name} + ' · ' + ${#temporals.format(showtime.startTime, 'HH:mm')}">
+          </p>
+        </div>
+      </div>
+
+      <div class="adm-seat-layout">
+        <div class="adm-seat-map-wrap">
+          <div class="adm-screen-curve">
+            <svg viewBox="0 0 520 40">
+              <path d="M10,35 Q260,-10 510,35" fill="none" stroke="var(--border)" stroke-width="2" />
+            </svg>
+            <p>Màn hình</p>
+          </div>
+
+          <div class="adm-seat-grid" id="seat-grid-dynamic"></div>
+
+          <div class="adm-legend">
+            <span class="lg-standard"><i></i>Thường</span>
+            <span class="lg-vip"><i></i>VIP</span>
+            <span class="lg-couple"><i></i>Ghế đôi</span>
+            <span class="lg-selected"><i></i>Đang chọn</span>
+            <span class="lg-taken"><i></i>Đã đặt</span>
+          </div>
+        </div>
+
+        <div class="adm-card">
+          <div class="adm-section-title" style="margin-bottom:14px;">
+            <h2>Tóm tắt vé</h2>
+          </div>
+
+          <div class="adm-detail-row"><span class="label">Phim</span><span class="value"
+              th:text="${movie.title}"></span></div>
+          <div class="adm-detail-row"><span class="label">Suất</span><span class="value"
+              th:text="${#temporals.format(showtime.startTime, 'dd/MM/yyyy HH:mm')}"></span></div>
+          <div class="adm-detail-row"><span class="label">Phòng</span><span class="value"
+              th:text="${screen.name}"></span></div>
+          <div class="adm-detail-row" style="align-items:flex-start;">
+            <span class="label">Ghế (<span id="seat-count">0</span>)</span>
+            <div class="value" id="selected-seats-list" style="text-align:right;">Chưa chọn</div>
+          </div>
+          <div class="adm-summary-total"><span>Tổng</span><span id="total-price">0đ</span></div>
+
+          <!-- Employee Walk-in Form -->
+          <div style="margin-top:18px;">
+            <div class="adm-staff-note"><i class="bi bi-person-badge"></i> Nghiệp vụ nhân viên</div>
+            <input type="hidden" name="showtimeId" th:value="${showtime.id}">
+            <div class="adm-form-group" style="margin-bottom:12px;">
+              <select id="walkin-payment-method">
+                <option value="CASH">Tiền mặt</option>
+                <option value="CARD">Quẹt thẻ</option>
+              </select>
+            </div>
+            <button type="button" onclick="submitWalkInBooking()" id="submit-walkin-booking"
+              class="adm-btn adm-btn-primary" style="width:100%;justify-content:center;" disabled>
+              <i class="bi bi-credit-card"></i> Thanh toán &amp; Xuất vé
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script th:src="@{/js/seat-selection.js}"></script>
+  <script th:inline="javascript">
+    const seats = [(${ seatDtosJson })];
+    const unavailableIds = [(${ unavailableIdsJson })];
+    initSeatMap([[${ priceNormal }]], [[${ priceVip }]], [[${ priceCouple }]]);
+    renderSeats();
+
+    function renderSeats() {
+      const container = document.getElementById('seat-grid-dynamic');
+      let html = '<div style="display:flex;flex-direction:column;align-items:center;gap:6px">';
+      let currentRow = '';
+      seats.forEach(seat => {
+        if (seat.seatRow !== currentRow) {
+          if (currentRow !== '') html += '</div>';
+          currentRow = seat.seatRow;
+          html += '<div class="adm-seat-row"><span class="adm-row-label">' + seat.seatRow + '</span>';
+        }
+        const isUnavailable = unavailableIds.includes(seat.id);
+        // Ghế đôi là một ghế rộng (kể cả khi đã đặt); ghế đã đặt chỉ hiển thị tối và không bấm được
+        let cssClass = 'seat ';
+        if (seat.seatType === 'VIP') {
+          cssClass += 'VIP ';
+        } else if (seat.seatType === 'COUPLE') {
+          cssClass += 'COUPLE ';
+        }
+        if (isUnavailable) {
+          cssClass += 'taken';
+        }
+        const label = seat.seatRow + seat.seatNumber;
+        // The existing JS toggles 'selected' class and checks for it
+        html += '<button type="button" class="' + cssClass + '" data-label="' + label + '" onclick="toggleSeat(' + seat.id + ', \'' + seat.seatType + '\', this)"' + (isUnavailable ? ' disabled' : '') + '>' + seat.seatNumber + '</button>';
+      });
+      if (currentRow !== '') html += '</div>';
+      html += '</div>';
+      container.innerHTML = html;
+    }
+  </script>
+</body>
+
+</html>

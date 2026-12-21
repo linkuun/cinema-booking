@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/header :: head('Đăng ký')}"></head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <h2>🎬 Đăng Ký</h2>
+            <p class="subtitle">Tạo tài khoản Le Conte Cinema miễn phí</p>
+            <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+            <form th:action="@{/register}" method="post">
+
+                <div class="form-group">
+                    <label class="form-label">Họ và tên *</label>
+                    <input type="text" name="fullName" class="form-control" placeholder="Nguyễn Văn A" th:value="${form != null} ? ${form.fullName}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email *</label>
+                    <input type="email" name="email" class="form-control" placeholder="email@example.com" th:value="${form != null} ? ${form.email}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Số điện thoại</label>
+                    <input type="tel" name="phone" class="form-control" placeholder="0901234567" th:value="${form != null} ? ${form.phone}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mật khẩu *</label>
+                    <input type="password" name="password" class="form-control" placeholder="Ít nhất 6 ký tự" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:0.5rem">Đăng
+                    Ký</button>
+            </form>
+            <p style="text-align:center;margin-top:1.5rem;color:var(--text-muted);font-size:0.9rem">
+                Đã có tài khoản? <a th:href="@{/login}">Đăng nhập</a>
+            </p>
+        </div>
+    </div>
+</body>
+
+</html>

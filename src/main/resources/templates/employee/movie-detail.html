@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+
+    <div th:replace="~{fragments/staff-layout :: layout(~{::main-content})}">
+        <main th:fragment="main-content" class="fade-in-up">
+
+            <a th:href="@{/employee/sell-ticket}" class="adm-back-link"><i class="bi bi-arrow-left"></i> Quay lại danh
+                sách phim</a>
+
+            <div class="adm-now-badge">
+                <i class="bi bi-clock"></i>
+                <span th:text="'Bây giờ: ' + ${#temporals.format(now, 'HH:mm dd/MM/yyyy')}"></span>
+            </div>
+
+            <div class="adm-movie-header">
+                <div class="adm-movie-header-poster">
+                    <img th:src="${movie.posterUrl}" th:alt="${movie.title}">
+                </div>
+                <div class="adm-movie-header-text">
+                    <p class="adm-eyebrow" th:text="${movie.genre}"></p>
+                    <h1 th:text="${movie.title}"></h1>
+                    <p class="adm-movie-sub" th:text="${movie.duration} + ' phút · ' + ${movie.ageRating}"></p>
+                    <button id="btn-trailer" type="button" class="adm-btn adm-btn-secondary"
+                        style="margin-bottom:12px;">
+                        <i class="bi bi-play-circle"></i> Xem Trailer
+                    </button>
+                    <p class="adm-movie-desc" th:text="${movie.description}"></p>
+                    <div class="adm-movie-crew">
+                        <p th:if="${movie.director}"><strong>Đạo diễn:</strong> <span
+                                th:text="${movie.director}"></span></p>
+                        <p th:if="${movie.castMembers}"><strong>Diễn viên:</strong> <span
+                                th:text="${movie.castMembers}"></span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="adm-date-tabs" id="date-tabs">
+                <a th:each="d : ${dates}" th:href="@{/employee/movies/{id}(id=${movie.id}, date=${d})}"
+                    class="adm-date-tab" th:classappend="${d.equals(selectedDate)} ? 'active' : ''">
+                    <span
+                        th:text="${d.equals(T(java.time.LocalDate).now()) ? 'Hôm nay' : ((#temporals.dayOfWeek(d) == 1 ? 'T2' : (#temporals.dayOfWeek(d) == 2 ? 'T3' : (#temporals.dayOfWeek(d) == 3 ? 'T4' : (#temporals.dayOfWeek(d) == 4 ? 'T5' : (#temporals.dayOfWeek(d) == 5 ? 'T6' : (#temporals.dayOfWeek(d) == 6 ? 'T7' : 'CN')))))) + ' ' + #temporals.format(d, 'dd/MM'))}"></span>
+                </a>
+            </div>
+
+            <div id="room-blocks">
+                <th:block th:if="${!#lists.isEmpty(showtimes)}">
+                    <div th:each="roomName : ${#sets.toSet(showtimes.![room.name])}" class="adm-room-block">
+                        <div class="adm-room-title">
+                            <span class="adm-room-badge" th:text="${#strings.toUpperCase(roomName)}"></span>
+                            <small th:if="${#strings.equalsIgnoreCase(roomName, 'Jardin')}">Ánh sáng ban ngày, không
+                                gian mở</small>
+                            <small th:if="${#strings.equalsIgnoreCase(roomName, 'Songe')}">Âm thanh vòm, ánh sáng
+                                vàng</small>
+                            <small th:if="${#strings.equalsIgnoreCase(roomName, 'Rosée')}">Không gian ấm áp, ghế êm
+                                dịu</small>
+                        </div>
+                        <div class="adm-showtime-row">
+                            <a th:each="st : ${showtimes}" th:if="${st.room.name == roomName}"
+                                th:href="${st.availableSeats > 0 ? '/employee/booking/seats/' + st.id : 'javascript:void(0)'}"
+                                class="adm-showtime-btn" th:classappend="${st.availableSeats == 0} ? 'sold-out' : ''">
+                                <span th:text="${#temporals.format(st.startTime, 'HH:mm')}"></span>
+                                <small th:if="${st.availableSeats > 0}"
+                                    th:text="${st.availableSeats} + ' ghế trống'"></small>
+                                <small th:if="${st.availableSeats == 0}">Hết vé</small>
+                            </a>
+                        </div>
+                    </div>
+                </th:block>
+                <div th:if="${#lists.isEmpty(showtimes)}" style="color:var(--ink-faint);padding:24px 0;">
+                    <span th:if="${selectedDate.equals(T(java.time.LocalDate).now())}">Không còn suất chiếu nào hôm nay
+                        (các suất trước đó đã kết thúc).</span>
+                    <span th:unless="${selectedDate.equals(T(java.time.LocalDate).now())}">Không có suất chiếu cho ngày
+                        này.</span>
+                </div>
+            </div>
+
+            <!-- Trailer Modal (video overlay, giữ nguyên style riêng cho player) -->
+            <div id="trailer-modal" class="modal-backdrop">
+                <div class="modal-content">
+                    <button id="close-trailer" class="close-btn">&times;</button>
+                    <div class="video-container">
+                        <iframe id="trailer-frame" th:src="${movie.trailerUrl}" frameborder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen></iframe>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                const btnTrailer = document.getElementById('btn-trailer');
+                const modalTrailer = document.getElementById('trailer-modal');
+                const closeTrailer = document.getElementById('close-trailer');
+                if (btnTrailer && modalTrailer) {
+                    btnTrailer.addEventListener('click', () => {
+                        modalTrailer.classList.add('show');
+                    });
+                    const stopVideo = () => {
+                        modalTrailer.classList.remove('show');
+                        const iframe = document.getElementById('trailer-frame');
+                        if (iframe) {
+                            const src = iframe.src;
+                            iframe.src = src;
+                        }
+                    };
+                    closeTrailer.addEventListener('click', stopVideo);
+                    modalTrailer.addEventListener('click', (e) => {
+                        if (e.target === modalTrailer) stopVideo();
+                    });
+                }
+
+                document.addEventListener('DOMContentLoaded', function () {
+                    const dateTabs = document.querySelectorAll('.adm-date-tab');
+                    dateTabs.forEach(tab => {
+                        tab.addEventListener('click', function (e) {
+                            e.preventDefault();
+                            const url = this.getAttribute('href');
+
+                            dateTabs.forEach(t => t.classList.remove('active'));
+                            this.classList.add('active');
+
+                            fetch(url)
+                                .then(res => res.text())
+                                .then(html => {
+                                    const parser = new DOMParser();
+                                    const doc = parser.parseFromString(html, 'text/html');
+
+                                    const currentBlocks = document.querySelector('#room-blocks');
+                                    const newBlocks = doc.querySelector('#room-blocks');
+
+                                    if (newBlocks && currentBlocks) {
+                                        currentBlocks.innerHTML = newBlocks.innerHTML;
+                                    }
+
+                                    window.history.pushState({}, '', url);
+                                })
+                                .catch(err => {
+                                    window.location.href = url;
+                                });
+                        });
+                    });
+                });
+            </script>
+        </main>
+    </div>
+</body>
+
+</html>

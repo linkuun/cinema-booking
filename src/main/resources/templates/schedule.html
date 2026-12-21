@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Lịch chiếu')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main class="page-layout">
+    <div class="wrap">
+        <h1 class="page-title display" style="text-align:center; margin-top: 3rem; margin-bottom: 2rem;">LỊCH CHIẾU PHIM</h1>
+        
+        <!-- Date Tabs -->
+        <div class="date-tabs justify-center" id="date-tabs" style="justify-content: center; margin-bottom: 3rem;">
+            <a th:each="d : ${dates}" th:href="@{/schedule(date=${d})}"
+               class="date-tab" th:classappend="${d.equals(selectedDate)} ? 'active' : ''">
+                <span th:text="${d.equals(T(java.time.LocalDate).now()) ? 'Hôm nay' : ((#temporals.dayOfWeek(d) == 1 ? 'T2' : (#temporals.dayOfWeek(d) == 2 ? 'T3' : (#temporals.dayOfWeek(d) == 3 ? 'T4' : (#temporals.dayOfWeek(d) == 4 ? 'T5' : (#temporals.dayOfWeek(d) == 5 ? 'T6' : (#temporals.dayOfWeek(d) == 6 ? 'T7' : 'CN')))))) + ' ' + #temporals.format(d, 'dd/MM'))}"></span>
+            </a>
+        </div>
+
+        <div id="empty-msg" th:style="${#maps.isEmpty(groupedShowtimes) ? '' : 'display:none;'}" style="text-align:center; color:var(--moss); padding: 4rem 0;">
+            <h3>Không có lịch chiếu nào trong ngày này.</h3>
+        </div>
+
+        <!-- Movie List -->
+        <div class="schedule-list" th:style="${#maps.isEmpty(groupedShowtimes) ? 'display:none;' : ''}">
+
+            <div th:each="entry : ${groupedShowtimes}" class="sch-movie-card fade-in-up">
+                <div class="sch-movie-header-wrap">
+                <!-- Movie Header -->
+                <div class="sch-movie-header">
+                    <img th:src="${entry.key.posterUrl}" th:alt="${entry.key.title}" onerror="this.style.display='none'"
+                        style="width:60px; height:84px; object-fit:cover; border-radius:4px; flex-shrink:0;">
+                    <div>
+                        <span class="sch-age-rating" th:classappend="'age-' + ${#strings.toLowerCase(entry.key.ageRating)}" th:text="${entry.key.ageRating}"></span>
+                        <a th:href="@{/movies/{id}(id=${entry.key.id})}" class="sch-title display">
+                            <span th:text="${entry.key.title}"></span>
+                        </a>
+                        <div class="sch-format">
+                            <span th:text="${entry.key.genre}"></span> ·
+                            <span th:text="${entry.key.duration} + ' phút'"></span> ·
+                            <span th:text="${#temporals.format(entry.key.releaseDate, 'dd/MM/yyyy')}"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Format subtitle -->
+                <div class="sch-format">
+                    <span>2D | Phụ đề</span>
+                </div>
+              </div>
+                
+                <!-- Showtimes Grid -->
+                <div class="sch-grid-wrap">
+                <div class="sch-grid">
+                    <a th:each="st : ${entry.value}" 
+                       th:href="${st.availableSeats > 0 ? '/booking/seats/' + st.id : 'javascript:void(0)'}" 
+                       class="sch-cell" th:classappend="${st.availableSeats == 0} ? 'sold-out' : ''">
+                        <div class="sch-room room-tag" th:classappend="${#strings.toLowerCase(st.room.name)}" th:text="${#strings.toUpperCase(st.room.name)}" style="display:inline-block; margin-bottom: 0.5rem; font-size: 0.75rem;"></div>
+                        <div class="sch-time" th:text="${#temporals.format(st.startTime, 'HH:mm')}"></div>
+                        <div class="sch-seats">
+                            <span th:text="${st.availableSeats + ' / ' + st.totalSeats}"></span> Ghế ngồi
+                        </div>
+                    </a>
+                </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script th:src="@{/js/main.js}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dateTabs = document.querySelectorAll('.date-tab');
+    dateTabs.forEach(tab => {
+        tab.addEventListener('click', function(e) {
+            e.preventDefault();
+            const url = this.getAttribute('href');
+            
+            // Update active state
+            dateTabs.forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+
+            // Fetch new content
+            fetch(url)
+                .then(res => res.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    
+                    const currentListContainer = document.querySelector('.schedule-list');
+                    const newListContainer = doc.querySelector('.schedule-list');
+                    
+                    const currentEmptyMsg = document.querySelector('#empty-msg');
+                    const newEmptyMsg = doc.querySelector('#empty-msg');
+
+                    // Always copy inner HTML just in case
+                    if(newListContainer && currentListContainer) {
+                        currentListContainer.innerHTML = newListContainer.innerHTML;
+                        // Copy display styles
+                        currentListContainer.style.display = newListContainer.style.display;
+                    }
+                    if(newEmptyMsg && currentEmptyMsg) {
+                        currentEmptyMsg.innerHTML = newEmptyMsg.innerHTML;
+                        currentEmptyMsg.style.display = newEmptyMsg.style.display;
+                    }
+                    
+                    // Update URL silently
+                    window.history.pushState({}, '', url);
+                })
+                .catch(err => {
+                    window.location.href = url;
+                });
+        });
+    });
+});
+</script>
+</body>
+</html>
+
+
+
+
+

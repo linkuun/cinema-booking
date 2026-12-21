@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/header :: head('Chọn ghế')}"></head>
+
+<body>
+  <nav th:replace="~{fragments/header :: navbar}"></nav>
+  <main>
+    <section class="screen active" id="screen-seats">
+      <div class="wrap" style="padding-top:2.4rem;">
+        <a th:href="@{/movies/{id}(id=${movie.id})}" class="back-link">← Chọn suất khác</a>
+        <h1 class="page-title display">Chọn chỗ ngồi của bạn</h1>
+        <p class="page-sub"
+          th:text="${movie.title} + ' · ' + ${#temporals.format(showtime.startTime, 'dd/MM/yyyy')} + ' · Phòng ' + ${screen.name} + ' · ' + ${#temporals.format(showtime.startTime, 'HH:mm')}">
+        </p>
+
+        <div th:if="${error}" class="alert alert-error" th:text="${error}" style="margin-bottom: 1.5rem;"></div>
+
+        <div class="seat-layout">
+          <div class="seat-map-wrap">
+            <div class="screen-curve">
+              <svg viewBox="0 0 520 40">
+                <path d="M10,35 Q260,-10 510,35" fill="none" stroke="#8FB5A8" stroke-width="2" />
+              </svg>
+              <p>Màn hình</p>
+            </div>
+
+            <div class="seat-grid" id="seat-grid-dynamic"></div>
+
+            <div class="legend" style="margin-top: 2rem;">
+              <span class="lg-standard"><i></i>Thường</span>
+              <span class="lg-vip"><i></i>VIP</span>
+              <span class="lg-couple"><i></i>Ghế đôi</span>
+              <span class="lg-selected"><i></i>Đang chọn</span>
+              <span class="lg-taken"><i></i>Đã đặt</span>
+            </div>
+          </div>
+
+          <div class="summary-card">
+            <h3 class="display"
+              style="text-align:center; font-size: 1.8rem; margin-bottom: 2rem; border-bottom: 1px solid var(--gold); padding-bottom: 1rem;">
+              Tóm tắt vé</h3>
+            <div class="summary-row"><span>Phim</span><span th:text="${movie.title}" style="text-align:right"></span>
+            </div>
+            <div class="summary-row"><span>Suất</span><span
+                th:text="${#temporals.format(showtime.startTime, 'dd/MM/yyyy HH:mm')}" style="text-align:right"></span>
+            </div>
+            <div class="summary-row"><span>Phòng</span><span th:text="${screen.name}"></span></div>
+            <div class="summary-row"><span>Ghế (<span id="seat-count">0</span>)</span>
+              <div id="selected-seats-list" style="text-align:right; font-size:0.85rem">Chưa chọn</div>
+            </div>
+            <div class="summary-total"><span>Tổng</span><span id="total-price">0đ</span></div>
+
+            <form id="seat-form" th:action="@{/booking/confirm}" method="post" style="margin-top:1.5rem"
+              th:if="${not #authorization.expression('hasAnyRole(''STAFF'', ''ADMIN'')')}">
+              <input type="hidden" name="showtimeId" th:value="${showtime.id}">
+              <button type="button" onclick="submitSeatSelection()" id="submit-booking" class="btn-gold"
+                style="width:100%;text-align:center;justify-content:center" disabled>Tiếp tục</button>
+            </form>
+
+            <!-- Employee Walk-in Form -->
+            <div th:if="${#authorization.expression('hasAnyRole(''STAFF'', ''ADMIN'')')}" style="margin-top:1.5rem">
+              <hr style="border-color: rgba(255,255,255,0.1); margin-bottom: 1rem;">
+              <div style="font-size: 0.9rem; margin-bottom: 0.5rem; color: var(--gold);">👨‍💼 Nghiệp vụ Nhân viên</div>
+              <select id="walkin-payment-method" class="form-control" style="margin-bottom: 1rem;">
+                <option value="CASH">Tiền mặt</option>
+                <option value="CARD">Quẹt thẻ</option>
+              </select>
+              <button type="button" onclick="submitWalkInBooking()" id="submit-walkin-booking" class="btn-gold"
+                style="width:100%;text-align:center;justify-content:center" disabled>Thanh toán & Xuất vé</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script th:src="@{/js/seat-selection.js}"></script>
+  <script th:inline="javascript">
+    const seats = [(${seatDtosJson != null ? seatDtosJson : '[]'})];
+    const unavailableIds = [(${unavailableIdsJson != null ? unavailableIdsJson : '[]'})];
+    initSeatMap([[${ priceNormal }]], [[${ priceVip }]], [[${ priceCouple }]]);
+    renderSeats();
+
+    function renderSeats() {
+      const container = document.getElementById('seat-grid-dynamic');
+      let html = '<div style="display:flex;flex-direction:column;align-items:center;gap:6px">';
+      let currentRow = '';
+      seats.forEach(seat => {
+        if (seat.seatRow !== currentRow) {
+          if (currentRow !== '') html += '</div>';
+          currentRow = seat.seatRow;
+          html += '<div class="seat-row"><span class="row-label">' + seat.seatRow + '</span>';
+        }
+        const isUnavailable = unavailableIds.includes(seat.id);
+        // Ghế đôi là một ghế rộng (kể cả khi đã đặt); ghế đã đặt chỉ hiển thị tối và không bấm được
+        let cssClass = 'seat ';
+        if (seat.seatType === 'VIP') {
+          cssClass += 'VIP ';
+        } else if (seat.seatType === 'COUPLE') {
+          cssClass += 'COUPLE ';
+        }
+        if (isUnavailable) {
+          cssClass += 'taken';
+        }
+        const label = seat.seatRow + seat.seatNumber;
+        // The existing JS toggles 'selected' class and checks for it
+        html += '<button type="button" class="' + cssClass + '" data-label="' + label + '" onclick="toggleSeat(' + seat.id + ', \'' + seat.seatType + '\', this)"' + (isUnavailable ? ' disabled' : '') + '>' + seat.seatNumber + '</button>';
+      });
+      if (currentRow !== '') html += '</div>';
+      html += '</div>';
+      container.innerHTML = html;
+    }
+  </script>
+</body>
+
+</html>

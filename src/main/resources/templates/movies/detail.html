@@ -1,0 +1,134 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head(${movie.title})}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main>
+<section class="screen active" id="screen-showtime">
+  <div class="wrap" style="padding-top:2.4rem;">
+    <a th:href="@{/}" class="back-link">← Quay lại trang chủ</a>
+    <div class="movie-header">
+      <div class="movie-poster">
+          <img th:src="${movie.posterUrl}" th:alt="${movie.title}">
+      </div>
+      <div class="movie-header-text">
+        <p class="eyebrow" th:text="${movie.genre}"></p>
+        <h1 class="page-title display" th:text="${movie.title}"></h1>
+        <p class="page-sub" th:text="${movie.duration} + ' phút · ' + ${movie.ageRating}"></p>
+        <button id="btn-trailer" class="btn-outline" style="padding: 0.4rem 1rem; margin-bottom: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; border-color: var(--moss); color: var(--moss);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            Xem Trailer
+        </button>
+        <p th:text="${movie.description}" style="font-size:0.95rem; line-height: 1.6; max-width: 600px; color: var(--moss);"></p>
+        <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--moss);">
+            <p th:if="${movie.director}" style="margin-bottom:4px"><strong>Đạo diễn:</strong> <span th:text="${movie.director}"></span></p>
+            <p th:if="${movie.castMembers}" style="margin-bottom:4px"><strong>Diễn viên:</strong> <span th:text="${movie.castMembers}"></span></p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="date-tabs" id="date-tabs">
+        <a th:each="d : ${dates}" th:href="@{/movies/{id}(id=${movie.id}, date=${d})}"
+           class="date-tab" th:classappend="${d.equals(selectedDate)} ? 'active' : ''">
+            <span th:text="${d.equals(T(java.time.LocalDate).now()) ? 'Hôm nay' : ((#temporals.dayOfWeek(d) == 1 ? 'T2' : (#temporals.dayOfWeek(d) == 2 ? 'T3' : (#temporals.dayOfWeek(d) == 3 ? 'T4' : (#temporals.dayOfWeek(d) == 4 ? 'T5' : (#temporals.dayOfWeek(d) == 5 ? 'T6' : (#temporals.dayOfWeek(d) == 6 ? 'T7' : 'CN')))))) + ' ' + #temporals.format(d, 'dd/MM'))}"></span>
+        </a>
+    </div>
+    
+    <div id="room-blocks" style="padding-bottom:4rem;">
+        <th:block th:if="${!#lists.isEmpty(showtimes)}">
+            <div th:each="roomName : ${#sets.toSet(showtimes.![room.name])}" class="room-block">
+                <div class="room-title">
+                  <span class="room-tag" th:classappend="${#strings.toLowerCase(roomName)}" th:text="${#strings.toUpperCase(roomName)}"></span> 
+                  <small th:if="${#strings.equalsIgnoreCase(roomName, 'Jardin')}">Ánh sáng ban ngày, không gian mở</small>
+                  <small th:if="${#strings.equalsIgnoreCase(roomName, 'Songe')}">Âm thanh vòm, ánh sáng vàng</small>
+                  <small th:if="${#strings.equalsIgnoreCase(roomName, 'Rosée')}">Không gian ấm áp, ghế êm dịu</small>
+                </div>
+                <div class="showtime-row">
+                    <a th:each="st : ${showtimes}" th:if="${st.room.name == roomName}" 
+                       th:href="${st.availableSeats > 0 ? '/booking/seats/' + st.id : 'javascript:void(0)'}" 
+                       class="showtime-btn" th:classappend="${st.availableSeats == 0} ? 'sold-out' : ''">
+                        <span th:text="${#temporals.format(st.startTime, 'HH:mm')}"></span>
+                        <small th:if="${st.availableSeats > 0}" th:text="${st.availableSeats} + ' ghế trống'"></small>
+                        <small th:if="${st.availableSeats == 0}">Hết vé</small>
+                    </a>
+                </div>
+            </div>
+        </th:block>
+        <div th:if="${#lists.isEmpty(showtimes)}" style="color:var(--moss);padding:1.5rem;">
+            Không có suất chiếu cho ngày này.
+        </div>
+    </div>
+  </div>
+</section>
+<!-- Trailer Modal -->
+<div id="trailer-modal" class="modal-backdrop">
+    <div class="modal-content">
+        <button id="close-trailer" class="close-btn">&times;</button>
+        <div class="video-container">
+            <iframe id="trailer-frame" th:src="${movie.trailerUrl}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+    </div>
+</div>
+
+<script>
+    const btnTrailer = document.getElementById('btn-trailer');
+    const modalTrailer = document.getElementById('trailer-modal');
+    const closeTrailer = document.getElementById('close-trailer');
+    if(btnTrailer && modalTrailer) {
+        btnTrailer.addEventListener('click', () => {
+            modalTrailer.classList.add('show');
+        });
+        const stopVideo = () => {
+            modalTrailer.classList.remove('show');
+            const iframe = document.getElementById('trailer-frame');
+            if(iframe) {
+                const src = iframe.src;
+                iframe.src = src; 
+            }
+        };
+        closeTrailer.addEventListener('click', stopVideo);
+        modalTrailer.addEventListener('click', (e) => {
+            if(e.target === modalTrailer) stopVideo();
+        });
+    }
+</script>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script th:src="@{/js/main.js}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dateTabs = document.querySelectorAll('.date-tab');
+    dateTabs.forEach(tab => {
+        tab.addEventListener('click', function(e) {
+            e.preventDefault();
+            const url = this.getAttribute('href');
+            
+            dateTabs.forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+
+            fetch(url)
+                .then(res => res.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    
+                    const currentBlocks = document.querySelector('#room-blocks');
+                    const newBlocks = doc.querySelector('#room-blocks');
+                    
+                    if(newBlocks && currentBlocks) {
+                        currentBlocks.innerHTML = newBlocks.innerHTML;
+                    }
+                    
+                    window.history.pushState({}, '', url);
+                })
+                .catch(err => {
+                    window.location.href = url;
+                });
+        });
+    });
+});
+</script>
+</body>
+</html>
+
+

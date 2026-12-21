@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+    <div th:replace="~{fragments/staff-layout :: layout(~{::main-content})}">
+        <main th:fragment="main-content" class="fade-in-up">
+
+            <div class="adm-page-head">
+                <div>
+                    <h1><i class="bi bi-ticket-perforated"></i> Quầy Vé</h1>
+                    <p th:text="'Hôm nay ' + ${#temporals.format(today, 'dd/MM/yyyy')}"></p>
+                </div>
+            </div>
+
+            <div class="adm-split-layout">
+
+                <!-- Cột trái: chọn suất chiếu -->
+                <div class="adm-panel">
+                    <div class="adm-panel-head">
+                        <h2><i class="bi bi-collection-play"></i> Chọn suất chiếu</h2>
+                        <p>Bấm vào giờ chiếu để chọn ghế</p>
+                    </div>
+                    <div class="adm-panel-body">
+                        <div th:each="m : ${movies}" class="adm-ticket-row">
+                            <div class="adm-ticket-thumb">
+                                <img th:src="${m.posterUrl}" th:alt="${m.title}" onerror="this.remove()">
+                                <i class="bi bi-film"></i>
+                            </div>
+                            <div class="adm-ticket-main">
+                                <div class="adm-ticket-head">
+                                    <span class="adm-ticket-title" th:text="${m.title}"></span>
+                                    <span class="adm-ticket-meta">
+                                        <span th:text="${m.duration} + ' phút'"></span>
+                                        <span class="adm-age-badge"
+                                            th:if="${m.ageRating != null and !#strings.isEmpty(m.ageRating)}"
+                                            th:text="${m.ageRating}"></span>
+                                    </span>
+                                    <a th:href="@{/employee/movies/{id}(id=${m.id})}" class="adm-ticket-other-date">
+                                        Xem ngày khác <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </div>
+
+                                <div class="adm-ticket-times"
+                                    th:if="${!#lists.isEmpty(todayShowtimesByMovie.get(m.id))}">
+                                    <th:block th:each="st : ${todayShowtimesByMovie.get(m.id)}">
+                                        <a th:if="${st.availableSeats > 0}"
+                                            th:href="@{/employee/booking/seats/{id}(id=${st.id})}"
+                                            class="adm-time-slot">
+                                            <span th:text="${#temporals.format(st.startTime, 'HH:mm')}"></span>
+                                            <small th:text="${st.availableSeats} + ' ghế'"></small>
+                                        </a>
+                                        <span th:if="${st.availableSeats == 0}" class="adm-time-slot sold-out">
+                                            <span th:text="${#temporals.format(st.startTime, 'HH:mm')}"></span>
+                                            <small>Hết vé</small>
+                                        </span>
+                                    </th:block>
+                                </div>
+                                <p class="adm-ticket-empty" th:if="${#lists.isEmpty(todayShowtimesByMovie.get(m.id))}">
+                                    Không còn suất chiếu nào hôm nay.
+                                </p>
+                            </div>
+                        </div>
+
+                        <p th:if="${#lists.isEmpty(movies)}" style="padding:20px;color:var(--ink-faint);">
+                            Không có phim nào đang chiếu.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Cột phải: soát vé / check-in -->
+                <div class="adm-panel" style="position:sticky; top:0;">
+                    <div class="adm-panel-head">
+                        <h2><i class="bi bi-qr-code-scan"></i> Soát vé / Check-in</h2>
+                        <p>Nhập mã vé (QR) hoặc số điện thoại khách</p>
+                    </div>
+                    <div class="adm-checkin-search">
+                        <input type="text" id="lookup-input" placeholder="Mã vé hoặc số điện thoại...">
+                        <button type="button" onclick="lookupTickets()"><i class="bi bi-search"></i></button>
+                    </div>
+                    <div id="tickets-container">
+                        <div class="adm-checkin-empty">
+                            <i class="bi bi-search"></i>
+                            Nhập mã vé hoặc SĐT để tra cứu
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        async function lookupTickets() {
+            const input = document.getElementById('lookup-input').value.trim();
+            const container = document.getElementById('tickets-container');
+            if (!input) return;
+
+            let url = `/api/employee/tickets/lookup`;
+            if (input.startsWith('LC') || input.length > 8) {
+                url += `?code=${encodeURIComponent(input)}`;
+            } else {
+                url += `?phone=${encodeURIComponent(input)}`;
+            }
+
+            try {
+                const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                if (!response.ok) {
+                    const err = await response.json();
+                    container.innerHTML = `<div class="adm-order-notice danger" style="margin:14px 18px;">${err.error}</div>`;
+                    return;
+                }
+                renderOrders(await response.json());
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = `<div class="adm-order-notice danger" style="margin:14px 18px;">Lỗi kết nối, thử lại</div>`;
+            }
+        }
+
+        function renderOrders(orders) {
+            const container = document.getElementById('tickets-container');
+            if (!orders.length) {
+                container.innerHTML = `<div class="adm-checkin-empty"><i class="bi bi-emoji-frown"></i>Không tìm thấy vé nào khớp</div>`;
+                return;
+            }
+            container.innerHTML = '';
+
+            orders.forEach(order => {
+                const total = order.seats.length;
+                const usedCount = order.seats.filter(s => s.status === 'USED').length;
+                const allUsed = usedCount === total;
+
+                const seatRows = order.seats.map(s => {
+                    let cls = 'seat-pending', text = 'Chưa vào';
+                    if (s.status === 'USED') { cls = 'seat-used'; text = 'Đã vào ' + s.checkinTime; }
+                    else if (s.status === 'CANCELLED') { cls = 'seat-cancelled'; text = 'Đã hủy'; }
+                    return `<div class="adm-checkin-seat-row"><span>Ghế ${s.seatLabel}</span><span class="${cls}">${text}</span></div>`;
+                }).join('');
+
+                let actionHtml;
+                if (order.paymentStatus !== 'PAID') {
+                    actionHtml = `<div class="adm-order-notice danger" style="margin-top:10px;">Đơn chưa thanh toán</div>`;
+                } else if (allUsed) {
+                    actionHtml = `
+                        <div class="adm-order-notice success" style="margin-top:10px;">Đã check-in toàn bộ (${usedCount}/${total})</div>
+                        <a href="/employee/orders/${order.orderId}/receipt?print=1" target="_blank" class="adm-checkin-btn" style="text-decoration:none;background:var(--surface);color:var(--navy);border:1px solid var(--border);">
+                            <i class="bi bi-printer"></i> In vé
+                        </a>
+                    `;
+                } else {
+                    actionHtml = `<button type="button" class="adm-checkin-btn" onclick="checkInAll(${order.orderId})">
+                        <i class="bi bi-check-circle"></i> Check-in ghế còn lại (${total - usedCount})
+                    </button>`;
+                }
+
+                const statusPillClass = allUsed ? 'success' : 'neutral';
+                const statusPillText = allUsed ? 'Đã vào đủ' : `${usedCount}/${total} đã vào`;
+
+                container.innerHTML += `
+            <div class="adm-checkin-card">
+                <div class="adm-checkin-head">
+                    <span class="adm-checkin-code adm-mono">${order.bookingCode}</span>
+                    <span class="adm-pill ${statusPillClass}">${statusPillText}</span>
+                </div>
+                <div class="adm-checkin-movie">${order.movieTitle}</div>
+                <div class="adm-checkin-meta">${order.roomName} · ${order.showtimeLabel}</div>
+                ${seatRows}
+                ${actionHtml}
+            </div>
+        `;
+            });
+        }
+
+        async function checkInAll(orderId) {
+            try {
+                const response = await fetch(`/api/employee/tickets/checkin/${orderId}`, {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json' }
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    lookupTickets();
+                } else {
+                    showToast('Lỗi: ' + data.error, 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Lỗi kết nối tới máy chủ!', 'error');
+            }
+        }
+
+        document.getElementById('lookup-input').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') lookupTickets();
+        });
+    </script>
+</body>
+
+</html>

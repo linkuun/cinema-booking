@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Danh sách phim')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main class="page-content">
+    <div class="container">
+        <h1 class="section-title" style="margin-top:1rem">Danh Sách Phim</h1>
+        <!-- Search & Filter -->
+        <div style="display:flex;gap:12px;margin-bottom:2rem;flex-wrap:wrap">
+            <form th:action="@{/movies}" method="get" style="display:flex;gap:8px;flex:1;min-width:250px">
+                <input type="text" name="search" class="form-control" placeholder="🔍 Tìm phim..." th:value="${search}" style="max-width:400px">
+                <button type="submit" class="btn btn-primary">Tìm</button>
+            </form>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <a th:href="@{/movies}" class="btn btn-sm" th:classappend="${selectedGenre == null} ? 'btn-primary' : 'btn-secondary'">Tất cả</a>
+                <a th:each="g : ${genres}" th:href="@{/movies(genre=${g})}" class="btn btn-sm" th:classappend="${selectedGenre == g} ? 'btn-primary' : 'btn-secondary'" th:text="${g}">Genre</a>
+            </div>
+        </div>
+        <div class="movie-grid">
+            <a th:each="movie : ${movies}" th:href="@{/movies/{id}(id=${movie.id})}" class="movie-card">
+                <div class="movie-poster">
+                    <span class="movie-badge" th:text="${movie.ageRating}"></span>
+                    <img th:src="${movie.posterUrl}" th:alt="${movie.title}">
+                </div>
+                <div class="movie-info">
+                    <div class="movie-name display" th:text="${movie.title}"></div>
+                    <div class="movie-meta"><span th:text="${movie.genre}"></span> · <span th:text="${movie.duration} + ' phút'"></span></div>
+                    <div class="movie-cta">Đặt vé</div>
+                </div>
+            </a>
+        </div>
+        <div th:if="${#lists.isEmpty(movies)}" style="text-align:center;padding:4rem;color:var(--text-muted)">
+            <p style="font-size:2rem;margin-bottom:1rem">🎬</p>
+            <p>Không tìm thấy phim nào.</p>
+        </div>
+    </div>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title></title>
+</head>
+
+<body>
+    <div th:replace="~{fragments/dashboard-layout-v2 :: layout(~{::main-content})}">
+        <th:block th:fragment="main-content">
+
+            <!-- PHẦN 1 -->
+            <div class="adm-stat-grid">
+                <div class="adm-stat-card">
+                    <div class="hole top"></div>
+                    <div class="hole bottom"></div>
+                    <div class="adm-stat-label">Doanh thu hôm nay</div>
+                    <div class="adm-stat-num"
+                        th:text="${#numbers.formatDecimal(stats.revenueToday, 0, 'COMMA', 0, 'POINT')} + '<span class=\'unit\'>đ</span>'"
+                        th:utext="${#numbers.formatDecimal(stats.revenueToday, 0, 'COMMA', 0, 'POINT')} + ' <span class=&quot;unit&quot;>đ</span>'">
+                    </div>
+                </div>
+                <div class="adm-stat-card">
+                    <div class="hole top"></div>
+                    <div class="hole bottom"></div>
+                    <div class="adm-stat-label">Doanh thu tháng này</div>
+                    <div class="adm-stat-num"
+                        th:utext="${#numbers.formatDecimal(stats.revenueThisMonth, 0, 'COMMA', 0, 'POINT')} + ' <span class=&quot;unit&quot;>đ</span>'">
+                    </div>
+                </div>
+                <div class="adm-stat-card">
+                    <div class="hole top"></div>
+                    <div class="hole bottom"></div>
+                    <div class="adm-stat-label">Vé đã bán hôm nay</div>
+                    <div class="adm-stat-num" th:text="${stats.ticketsSoldToday}"></div>
+                </div>
+                <div class="adm-stat-card">
+                    <div class="hole top"></div>
+                    <div class="hole bottom"></div>
+                    <div class="adm-stat-label">Suất chiếu hôm nay</div>
+                    <div class="adm-stat-num" th:text="${stats.showtimesToday}"></div>
+                </div>
+                <div class="adm-stat-card">
+                    <div class="hole top"></div>
+                    <div class="hole bottom"></div>
+                    <div class="adm-stat-label">Lấp đầy hôm nay</div>
+                    <div class="adm-stat-num"
+                        th:utext="${#numbers.formatDecimal(stats.averageOccupancyToday, 1, 1)} + ' <span class=&quot;unit&quot;>%</span>'">
+                    </div>
+                </div>
+            </div>
+
+            <!-- PHẦN 5 -->
+            <div th:if="${not #lists.isEmpty(moviesEndingSoon)} or ${not #lists.isEmpty(lowOccupancyShowtimes)}"
+                class="adm-alert-block" style="margin-top:24px;">
+                <div>
+                    <h3><span class="dot"></span> Phim sắp hết hạn chiếu</h3>
+                    <ul class="adm-alert-list">
+                        <li th:each="m : ${moviesEndingSoon}">
+                            <span th:text="${m.title}"></span>
+                            <span class="adm-pill" th:classappend="${m.daysRemaining <= 2 ? 'danger' : 'mid'}"
+                                th:text="${m.daysRemaining >= 0 ? ('còn ' + m.daysRemaining + ' ngày') : ('quá hạn ' + (-m.daysRemaining) + ' ngày')}"></span>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h3><span class="dot"></span> Suất chiếu sắp tới lấp đầy thấp</h3>
+                    <ul class="adm-alert-list">
+                        <li th:each="occ : ${lowOccupancyShowtimes}">
+                            <span th:text="${#temporals.format(occ.startTime, 'dd/MM HH:mm')} + ' · ' + ${occ.movieTitle} + ' · ' + ${occ.roomName}"></span>
+                            <span class="adm-pill danger"
+                                th:text="${#numbers.formatDecimal(occ.occupancyRate, 1, 1)} + '%'"></span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- PHẦN 2 -->
+            <div class="adm-section-title">
+                <h2>Doanh thu 7 ngày gần nhất</h2>
+            </div>
+            <div class="adm-card">
+                <div class="adm-chart-wrap"><canvas id="revenueChart"></canvas></div>
+            </div>
+
+            <!-- PHẦN 3 -->
+            <div class="adm-section-title">
+                <h2>Hiệu suất theo phim (đang chiếu)</h2>
+            </div>
+            <div class="adm-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Phim</th>
+                            <th>Nhóm</th>
+                            <th><a
+                                    th:href="@{/admin/dashboard(sortBy='revenue', order=${currentSortBy == 'revenue' ? nextOrder : 'desc'})}">Doanh
+                                    thu <span th:if="${currentSortBy == 'revenue'}"
+                                        th:text="${currentOrder == 'asc' ? '▲' : '▼'}"></span></a></th>
+                            <th>Số vé</th>
+                            <th><a
+                                    th:href="@{/admin/dashboard(sortBy='occupancy', order=${currentSortBy == 'occupancy' ? nextOrder : 'desc'})}">Lấp
+                                    đầy <span th:if="${currentSortBy == 'occupancy'}"
+                                        th:text="${currentOrder == 'asc' ? '▲' : '▼'}"></span></a></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="mp : ${moviePerformance}">
+                            <td th:text="${mp.title}"></td>
+                            <td><span class="adm-badge" th:classappend="'g' + ${mp.movieGroup}"
+                                    th:text="'Nhóm ' + ${mp.movieGroup}"></span></td>
+                            <td class="adm-mono"
+                                th:text="${#numbers.formatDecimal(mp.totalRevenue, 0, 'COMMA', 0, 'POINT')} + 'đ'"></td>
+                            <td th:text="${mp.ticketsSold}"></td>
+                            <td class="adm-mono" th:text="${#numbers.formatDecimal(mp.averageOccupancy, 1, 1)} + '%'">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- PHẦN 4 -->
+            <div class="adm-section-title">
+                <h2>Hiệu suất theo phòng & khung giờ (7 ngày qua)</h2>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+                <div class="adm-card">
+                    <div class="adm-chart-wrap" style="height:200px;"><canvas id="roomChart"></canvas></div>
+                    <table style="margin-top:12px;">
+                        <thead>
+                            <tr>
+                                <th>Phòng</th>
+                                <th>Lấp đầy</th>
+                                <th>Số suất</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="r : ${roomOccupancy}">
+                                <td th:text="${r.roomName}"></td>
+                                <td class="adm-mono"
+                                    th:text="${#numbers.formatDecimal(r.averageOccupancy, 1, 1)} + '%'"></td>
+                                <td th:text="${r.showtimeCount}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="adm-card">
+                    <div class="adm-chart-wrap" style="height:200px;"><canvas id="slotChart"></canvas></div>
+                    <table style="margin-top:12px;">
+                        <thead>
+                            <tr>
+                                <th>Khung giờ</th>
+                                <th>Lấp đầy</th>
+                                <th>Số suất</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="s : ${slotTypeOccupancy}">
+                                <td th:text="${s.slotType}"></td>
+                                <td class="adm-mono"
+                                    th:text="${#numbers.formatDecimal(s.averageOccupancy, 1, 1)} + '%'"></td>
+                                <td th:text="${s.showtimeCount}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </th:block>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function () {
+            const revenueData = /*[[${revenueLast7Days}]]*/[];
+            new Chart(document.getElementById('revenueChart'), {
+                type: 'line',
+                data: {
+                    labels: revenueData.map(d => d.date.split('-').slice(1).reverse().join('/')),
+                    datasets: [{
+                        label: 'Doanh thu (đ)',
+                        data: revenueData.map(d => d.revenue),
+                        borderColor: '#0F1B33',
+                        backgroundColor: 'rgba(200,134,46,0.12)',
+                        pointBackgroundColor: '#C8862E',
+                        tension: 0.3, fill: true
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { ticks: { callback: v => new Intl.NumberFormat('vi-VN').format(v) + 'đ' } }
+                    }
+                }
+            });
+
+            const roomData = /*[[${roomOccupancy}]]*/[];
+            new Chart(document.getElementById('roomChart'), {
+                type: 'bar',
+                data: {
+                    labels: roomData.map(r => r.roomName),
+                    datasets: [{ label: '% lấp đầy', data: roomData.map(r => r.averageOccupancy), backgroundColor: '#0F1B33' }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
+            });
+
+            const slotData = /*[[${slotTypeOccupancy}]]*/[];
+            new Chart(document.getElementById('slotChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: slotData.map(s => s.slotType),
+                    datasets: [{ data: slotData.map(s => s.averageOccupancy), backgroundColor: ['#C8862E', '#0F1B33', '#9498A8'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        });
+    </script>
+</body>
+
+</html>

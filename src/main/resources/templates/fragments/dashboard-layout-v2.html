@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:fragment="layout(pageContent)">
+
+<head th:replace="~{fragments/header :: head(${title != null ? title : 'Dashboard'})}"></head>
+
+<body>
+    <div class="admin-v2">
+        <div class="adm-topbar">
+            <a th:href="@{/}"><img th:src="@{/images/logo.png}" alt="Le Conte" class="adm-logo"></a>
+            <div class="adm-topbar-right">
+                <span class="adm-date" id="adm-clock"></span>
+                <div class="adm-avatar" sec:authentication="name"
+                    th:text="${#authentication.name.substring(0,1).toUpperCase()}"></div>
+            </div>
+        </div>
+        <div class="adm-body">
+            <aside class="adm-sidebar">
+                <ul class="menu">
+                    <li th:each="menu : ${menuItems}">
+                        <a th:href="${menu.url}"
+                            th:classappend="${currentUri != null and currentUri.startsWith(menu.url) ? 'active' : ''}">
+                            <i th:class="${menu.icon}"></i> <span th:text="${menu.label}"></span>
+                        </a>
+                    </li>
+                </ul>
+                <div class="adm-sidebar-footer">
+                    <span class="email" sec:authentication="name"></span>
+                    <a th:href="@{/profile}" class="adm-btn adm-btn-secondary"
+                        style="width:100%; justify-content:center; margin-bottom:8px;">Tài khoản</a>
+                    <form th:action="@{/logout}" method="post" style="margin:0;">
+                        <button type="submit" class="adm-btn adm-btn-secondary"
+                            style="width:100%; justify-content:center;">Đăng xuất</button>
+                    </form>
+                </div>
+            </aside>
+            <main class="adm-main">
+                <th:block th:replace="${pageContent}"></th:block>
+            </main>
+        </div>
+    </div>
+    <script>
+        function updateClock() {
+            const el = document.getElementById('adm-clock');
+            if (el) el.textContent = new Date().toLocaleString('vi-VN');
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+    </script>
+</body>
+
+</html>

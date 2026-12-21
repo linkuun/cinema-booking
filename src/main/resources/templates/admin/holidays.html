@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title></title>
+</head>
+
+<body>
+    <div th:replace="~{fragments/dashboard-layout-v2 :: layout(~{::main-content})}">
+        <th:block th:fragment="main-content">
+
+            <div class="adm-page-head" style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div>
+                </div>
+                <button class="adm-btn adm-btn-primary" onclick="openHolidayModal(null)"><i class="bi bi-plus-lg"></i>
+                    Thêm Ngày Nghỉ</button>
+            </div>
+
+            <span th:if="${success}" th:attr="data-flash-success=${success}" style="display:none;"></span>
+            <span th:if="${error}" th:attr="data-flash-error=${error}" style="display:none;"></span>
+
+            <div class="adm-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:20%">Ngày</th>
+                            <th>Mô tả</th>
+                            <th style="width:110px;">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="h : ${holidays}">
+                            <td class="adm-mono" style="font-weight:600;"
+                                th:text="${#temporals.format(h.holidayDate, 'dd/MM/yyyy')}"></td>
+                            <td th:text="${h.description}"></td>
+                            <td style="display:flex;gap:6px;">
+                                <button type="button" class="adm-btn adm-btn-secondary"
+                                    style="padding:5px 10px;font-size:12px;"
+                                    th:attr="data-id=${h.id}, data-date=${h.holidayDate}, data-desc=${h.description}"
+                                    onclick="openHolidayModal(this)"><i class="bi bi-pencil"></i></button>
+                                <form th:action="@{/admin/holidays/delete/{id}(id=${h.id})}" method="post"
+                                    onsubmit="return confirm('Xóa ngày nghỉ này?')">
+                                    <button type="submit" class="adm-btn adm-btn-danger"
+                                        style="padding:5px 10px;font-size:12px;"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(holidays)}">
+                            <td colspan="3" style="text-align:center;color:var(--ink-faint);padding:24px;">Chưa có ngày
+                                nghỉ nào được cấu hình.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ===== POPUP THÊM/SỬA NGÀY NGHỈ ===== -->
+            <div class="adm-modal-overlay" id="holiday-modal-overlay"
+                onclick="if(event.target===this) closeHolidayModal()">
+                <div class="adm-modal-box">
+                    <div class="adm-modal-header">
+                        <h2 id="holiday-modal-title" style="margin:0;font-size:1.2rem;">Thêm Ngày Nghỉ</h2>
+                        <button class="adm-modal-close" onclick="closeHolidayModal()"><i
+                                class="bi bi-x-lg"></i></button>
+                    </div>
+                    <div class="adm-modal-tab-content active">
+                        <form id="holiday-form" th:action="@{/admin/holidays/save}" method="post">
+                            <input type="hidden" name="id" id="holiday-id">
+                            <div class="adm-form-group">
+                                <label>Ngày nghỉ <span class="adm-required">*</span></label>
+                                <input name="holidayDate" id="holiday-date" type="date" required>
+                            </div>
+                            <div class="adm-form-group">
+                                <label>Mô tả <span class="adm-required">*</span></label>
+                                <input name="description" id="holiday-desc" required
+                                    placeholder="Ví dụ: Tết Dương Lịch">
+                            </div>
+                            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+                                <button type="button" class="adm-btn adm-btn-secondary"
+                                    onclick="closeHolidayModal()">Hủy</button>
+                                <button type="submit" class="adm-btn adm-btn-primary">Lưu</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </th:block>
+    </div>
+
+    <script>
+        function openHolidayModal(btn) {
+            const form = document.getElementById('holiday-form');
+            form.reset();
+            if (btn) {
+                const d = btn.dataset;
+                document.getElementById('holiday-modal-title').textContent = 'Sửa Ngày Nghỉ';
+                document.getElementById('holiday-id').value = d.id;
+                document.getElementById('holiday-date').value = d.date;
+                document.getElementById('holiday-desc').value = d.desc;
+            } else {
+                document.getElementById('holiday-modal-title').textContent = 'Thêm Ngày Nghỉ';
+                document.getElementById('holiday-id').value = '';
+            }
+            document.getElementById('holiday-modal-overlay').classList.add('open');
+        }
+        function closeHolidayModal() { document.getElementById('holiday-modal-overlay').classList.remove('open'); }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeHolidayModal();
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Thanh các bước đặt vé. Dùng: ~{fragments/payment :: steps(2)} (2 = bước hiện tại, 1..4) -->
+<div th:fragment="steps(current)" class="pay-steps" aria-label="Các bước đặt vé">
+    <span class="pay-step" th:classappend="${current > 1} ? 'is-done' : (${current == 1} ? 'is-current')">
+        <span class="pay-step-dot" th:text="${current > 1} ? '✓' : '1'">1</span><span class="pay-step-label">Chọn ghế</span>
+    </span>
+    <span class="pay-step-line"></span>
+    <span class="pay-step" th:classappend="${current > 2} ? 'is-done' : (${current == 2} ? 'is-current')">
+        <span class="pay-step-dot" th:text="${current > 2} ? '✓' : '2'">2</span><span class="pay-step-label">Xác nhận</span>
+    </span>
+    <span class="pay-step-line"></span>
+    <span class="pay-step" th:classappend="${current > 3} ? 'is-done' : (${current == 3} ? 'is-current')">
+        <span class="pay-step-dot" th:text="${current > 3} ? '✓' : '3'">3</span><span class="pay-step-label">Thanh toán</span>
+    </span>
+    <span class="pay-step-line"></span>
+    <span class="pay-step" th:classappend="${current > 4} ? 'is-done' : (${current == 4} ? 'is-current')">
+        <span class="pay-step-dot" th:text="${current > 4} ? '✓' : '4'">4</span><span class="pay-step-label">Hoàn tất</span>
+    </span>
+</div>
+
+</body>
+</html>

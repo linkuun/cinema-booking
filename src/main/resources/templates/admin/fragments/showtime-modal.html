@@ -1,0 +1,126 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="content">
+
+    <!-- ===== POPUP THÊM SUẤT CHIẾU ===== -->
+    <div class="adm-modal-overlay" id="add-showtime-overlay" onclick="if(event.target===this) closeAddShowtimeModal()">
+        <div class="adm-modal-box">
+            <div class="adm-modal-header">
+                <h2 style="margin:0;font-size:1.2rem;">Thêm Suất Chiếu</h2>
+                <button class="adm-modal-close" onclick="closeAddShowtimeModal()"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="adm-modal-tab-content active">
+                <form th:action="@{/admin/showtimes/save}" method="post">
+                    <div class="adm-form-group">
+                        <label>Phim <span class="adm-required">*</span></label>
+                        <select name="movieId" required>
+                            <option value="">-- Chọn phim --</option>
+                            <option th:each="mv : ${movies}" th:value="${mv.id}" th:text="${mv.title}"></option>
+                        </select>
+                    </div>
+                    <div class="adm-form-group">
+                        <label>Phòng <span class="adm-required">*</span></label>
+                        <select name="roomId" required>
+                            <option value="">-- Chọn phòng --</option>
+                            <option th:each="rm : ${screens}" th:value="${rm.id}" th:text="${rm.name}"></option>
+                        </select>
+                    </div>
+                    <div class="adm-form-group">
+                        <label>Ngày chiếu <span class="adm-required">*</span></label>
+                        <input type="date" name="showDate" th:value="${selectedDate}" required>
+                    </div>
+                    <div class="adm-form-group">
+                        <label>Giờ bắt đầu <span class="adm-required">*</span></label>
+                        <input type="time" name="startTime" required>
+                    </div>
+                    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+                        <button type="button" class="adm-btn adm-btn-secondary"
+                            onclick="closeAddShowtimeModal()">Hủy</button>
+                        <button type="submit" class="adm-btn adm-btn-primary">Lưu suất chiếu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== POPUP CHI TIẾT SUẤT CHIẾU ===== -->
+    <div class="adm-modal-overlay" id="showtime-detail-overlay" onclick="if(event.target===this) closeShowtimeDetail()">
+        <div class="adm-modal-box" style="width:420px;">
+            <div class="adm-modal-header">
+                <div>
+                    <div style="font-size:10px;letter-spacing:0.1em;color:var(--ink-faint);margin-bottom:3px;">CHI TIẾT
+                        SUẤT CHIẾU</div>
+                    <h2 id="st-detail-title" style="margin:0;font-size:1.1rem;"></h2>
+                </div>
+                <button class="adm-modal-close" onclick="closeShowtimeDetail()"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div style="padding:18px 22px 22px;">
+                <div class="adm-detail-row"><span class="label">Phòng</span><span class="value"
+                        id="st-detail-room"></span></div>
+                <div class="adm-detail-row"><span class="label">Thời gian</span><span class="value"
+                        id="st-detail-time"></span></div>
+                <div class="adm-detail-row"><span class="label">Loại khung giờ</span><span class="value"
+                        id="st-detail-slot"></span></div>
+                <div class="adm-detail-row"><span class="label">Đã đặt</span><span class="value"
+                        id="st-detail-booked"></span></div>
+                <div class="adm-detail-row"><span class="label">Tỷ lệ lấp đầy</span><span class="value"
+                        id="st-detail-rate"></span></div>
+                <form id="delete-showtime-form" method="post" style="margin-top:16px;">
+                    <input type="hidden" name="returnDate" th:value="${selectedDate}">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                    <div id="delete-trigger-box">
+                        <button type="button" class="adm-btn adm-btn-danger"
+                            style="width:100%;justify-content:center;padding:10px;"
+                            onclick="document.getElementById('delete-trigger-box').style.display='none'; document.getElementById('delete-confirm-box').style.display='block';">
+                            <i class="bi bi-trash"></i> Xóa suất chiếu
+                        </button>
+                    </div>
+
+                    <div id="delete-confirm-box"
+                        style="display:none; background:var(--danger-soft); border:1px solid var(--danger); border-radius:10px; padding:14px;">
+                        <p style="margin:0 0 12px; font-size:12.5px; color:var(--ink);">Bạn có chắc muốn xoá suất chiếu
+                            này? Không thể hoàn tác.</p>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" class="adm-btn adm-btn-secondary"
+                                style="flex:1; justify-content:center;"
+                                onclick="document.getElementById('delete-confirm-box').style.display='none'; document.getElementById('delete-trigger-box').style.display='block';">
+                                Huỷ
+                            </button>
+                            <button type="submit" class="adm-btn adm-btn-danger"
+                                style="flex:1; justify-content:center;">
+                                Xác nhận xoá
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        const ST_CTX = /*[[@{/}]]*/ '/';
+
+        function openAddShowtimeModal() { document.getElementById('add-showtime-overlay').classList.add('open'); }
+        function closeAddShowtimeModal() { document.getElementById('add-showtime-overlay').classList.remove('open'); }
+
+        const SLOT_LABELS = { PRIME: 'Giờ vàng', NORMAL: 'Giờ thường', LOW: 'Giờ thấp điểm' };
+
+        function openShowtimeDetail(el) {
+            const d = el.dataset;
+            document.getElementById('st-detail-title').textContent = d.movie;
+            document.getElementById('st-detail-room').textContent = d.room;
+            document.getElementById('st-detail-time').textContent = d.start + ' - ' + d.end;
+            const slotLabel = SLOT_LABELS[d.slot] || d.slot;
+            document.getElementById('st-detail-slot').textContent = slotLabel + (d.degraded === 'true' ? ' (chưa tối ưu — bị xếp lệch do hết chỗ)' : '');
+            document.getElementById('st-detail-booked').textContent = d.booked + ' / ' + d.total + ' ghế';
+            document.getElementById('st-detail-rate').textContent = d.rate + '%';
+            document.getElementById('delete-showtime-form').action = ST_CTX + 'admin/showtimes/delete/' + d.id;
+            document.getElementById('showtime-detail-overlay').classList.add('open');
+        }
+
+        function closeShowtimeDetail() { document.getElementById('showtime-detail-overlay').classList.remove('open'); }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') { closeAddShowtimeModal(); closeShowtimeDetail(); }
+        });
+    </script>
+</div>

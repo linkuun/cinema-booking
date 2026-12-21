@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/header :: head('Biên nhận')}"></head>
+
+<body>
+    <div th:replace="~{fragments/staff-layout :: layout(~{::main-content})}">
+        <main th:fragment="main-content" class="fade-in-up">
+            <div class="adm-receipt-wrap">
+
+                <a th:href="@{/employee/sell-ticket}" class="adm-back-link"><i class="bi bi-arrow-left"></i> Quay lại
+                    Bán Vé</a>
+
+                <div id="ticket-card" class="adm-receipt-card">
+
+                    <div class="adm-receipt-head">
+                        <p class="adm-receipt-eyebrow">Le Conte Cinéma</p>
+                        <h1>BIÊN NHẬN BÁN VÉ</h1>
+                    </div>
+
+                    <div class="adm-receipt-perf">
+                        <div class="adm-receipt-perf-line"></div>
+                    </div>
+
+                    <div class="adm-receipt-body">
+                        <p class="adm-receipt-movie" th:if="${movie != null}" th:text="${movie.title}">Tên phim</p>
+
+                        <div class="adm-receipt-grid">
+                            <div th:if="${showtime != null}">
+                                <p class="adm-receipt-label">Ngày chiếu</p>
+                                <p class="adm-receipt-value"
+                                    th:text="${#temporals.format(showtime.startTime, 'dd/MM/yyyy')}"></p>
+                            </div>
+                            <div th:if="${showtime != null}">
+                                <p class="adm-receipt-label">Suất chiếu</p>
+                                <p class="adm-receipt-value"
+                                    th:text="${#temporals.format(showtime.startTime, 'HH:mm')}"></p>
+                            </div>
+                            <div th:if="${room != null}">
+                                <p class="adm-receipt-label">Phòng chiếu</p>
+                                <p class="adm-receipt-value" th:text="${room.name}"></p>
+                            </div>
+                            <div>
+                                <p class="adm-receipt-label">Số ghế</p>
+                                <p class="adm-receipt-value">
+                                    <th:block th:each="ticket, iter : ${tickets}">
+                                        <span th:text="${ticket.seat.rowLabel + ticket.seat.colLabel}"></span><span
+                                            th:if="${!iter.last}">, </span>
+                                    </th:block>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="adm-receipt-total">
+                            <span class="label">Tổng tiền</span>
+                            <span class="value"
+                                th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                        </div>
+
+                        <div class="adm-receipt-perf" style="margin:24px -28px 0;">
+                            <div class="adm-receipt-perf-line"></div>
+                        </div>
+
+                        <div class="adm-receipt-qr-wrap">
+                            <div id="qr-code"></div>
+                            <p class="adm-receipt-code" th:text="${order.bookingCode}">LCA4R8QY</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="adm-receipt-actions">
+                    <button id="checkin-now-btn" onclick="checkinNow()" class="adm-btn adm-btn-primary">
+                        <i class="bi bi-printer"></i> Check-in &amp; in vé
+                    </button>
+                    <a th:href="@{/employee/sell-ticket}" class="adm-btn adm-btn-secondary"
+                        style="text-decoration:none;">
+                        Bán vé mới
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Mẫu in vé khổ 80 mm (máy in nhiệt) -->
+    <style media="print">
+        @page { size: 80mm auto; margin: 3mm; }
+        html, body, .admin-v2 { background: #fff !important; width: 74mm !important; margin: 0 !important; padding: 0 !important; }
+        .adm-main { padding: 0 !important; max-width: none !important; }
+        .adm-receipt-wrap { max-width: none !important; width: 74mm !important; margin: 0 !important; padding: 0 !important; }
+        #ticket-card { width: 74mm !important; margin: 0 !important; box-shadow: none !important; border: none !important; border-radius: 0 !important; }
+        .adm-receipt-body, .adm-receipt-head { padding-left: 2mm !important; padding-right: 2mm !important; }
+        #qr-code img, #qr-code canvas { width: 42mm !important; height: 42mm !important; }
+        .adm-receipt-qr-wrap { text-align: center; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function () {
+            const bookingCode = /*[[${order.bookingCode}]]*/ '';
+            if (!bookingCode) {
+                document.getElementById('qr-code').innerHTML = '<p style="color:#900;font-size:0.75rem;padding:0.5rem;">Thiếu mã đơn</p>';
+                return;
+            }
+            new QRCode(document.getElementById('qr-code'), {
+                text: bookingCode,
+                width: 180,
+                height: 180,
+                colorDark: '#0F1B33',
+                colorLight: '#FFFFFF',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+            // Mở từ trang Soát vé (?print=1): in ngay mẫu vé 80 mm
+            if (new URLSearchParams(window.location.search).get('print') === '1') {
+                setTimeout(function () { window.print(); }, 600);
+            }
+        });
+    </script>
+    <script th:inline="javascript">
+        const RECEIPT_ORDER_ID = /*[[${order.id}]]*/ 0;
+        function checkinNow() {
+            const btn = document.getElementById('checkin-now-btn');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = 'Đang xử lý...';
+            attemptCheckin(1);
+
+            function attemptCheckin(attemptNumber) {
+                fetch('/api/employee/tickets/checkin/' + RECEIPT_ORDER_ID, {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json' }
+                })
+                    .then(async res => {
+                        const data = await res.json();
+                        if (res.ok) {
+                            btn.innerHTML = '<i class="bi bi-check-circle"></i> Đã check-in ✓';
+                            showToast('Đã check-in thành công!', 'success');
+                            // Check-in xong thì in vé (mẫu 80 mm)
+                            setTimeout(function () { window.print(); }, 400);
+                        } else {
+                            btn.disabled = false;
+                            btn.innerHTML = originalHtml;
+                            showToast(data.error || 'Check-in thất bại', 'error');
+                        }
+                    })
+                    .catch(() => {
+                        if (attemptNumber < 2) {
+                            attemptCheckin(attemptNumber + 1);
+                            return;
+                        }
+                        btn.disabled = false;
+                        btn.innerHTML = originalHtml;
+                        showToast('Lỗi kết nối, vui lòng thử lại', 'error');
+                    });
+            }
+        }
+    </script>
+</body>
+
+</html>

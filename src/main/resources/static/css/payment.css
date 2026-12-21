@@ -1,0 +1,120 @@
+/* =====================================================================
+   Giao diện thanh toán (payOS): confirm / payment / success / expired / history
+   Nút bo tròn: đổi --pay-radius một chỗ để chỉnh toàn bộ.
+   ===================================================================== */
+:root { --pay-radius: 999px; }
+
+.pay-page { max-width: 1000px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; box-sizing: border-box; }
+.pay-page--narrow { max-width: 560px; }
+.pay-title { text-align: center; font-family: var(--font-display); font-size: 2.2rem; letter-spacing: .06em; margin: 0 0 1.5rem; }
+.pay-muted { color: var(--moss); font-size: .95rem; margin: 0; }
+
+/* --- Thanh các bước --- */
+.pay-steps { display: flex; align-items: center; justify-content: center; gap: .75rem; margin: 0 0 1.75rem; }
+.pay-step { display: flex; align-items: center; gap: .5rem; font-size: .8rem; color: var(--moss); }
+.pay-step-dot { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: .75rem; flex: none; }
+.pay-step.is-done .pay-step-dot, .pay-step.is-current .pay-step-dot { background: var(--gold); border-color: var(--gold); color: var(--forest); }
+.pay-step.is-current .pay-step-label { color: var(--ivory-2); }
+.pay-step-line { width: 48px; height: 1px; background: var(--line); }
+
+/* --- Bố cục + thẻ --- */
+.pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: stretch; }
+.pay-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.75rem; display: flex; flex-direction: column; gap: 1rem; box-sizing: border-box; }
+.pay-card-title { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0; font-weight: 600; }
+.pay-movie { font-family: var(--font-display); font-size: 1.4rem; color: var(--moss); margin: 0; }
+.pay-row { display: flex; justify-content: space-between; gap: 1rem; font-size: .95rem; }
+.pay-row > :first-child { color: var(--moss); }
+.pay-row > :last-child { text-align: right; }
+.pay-total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); padding-top: 1rem; margin-top: .25rem; }
+.pay-total strong { font-size: 1.5rem; color: var(--rose-deep); }
+.pay-code { text-align: center; font-size: .85rem; color: var(--moss); padding: .6rem; border-radius: 8px; background: rgba(212,175,55,.1); }
+.pay-form { display: flex; flex-direction: column; gap: 1rem; flex: 1; }
+.pay-spacer { flex: 1; }
+
+/* --- Nút (bo tròn) --- */
+.pay-btn, .pay-btn-ghost { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; box-sizing: border-box; min-height: 52px; padding: .8rem 1.5rem; border-radius: var(--pay-radius); font-family: inherit; font-size: 1rem; font-weight: 600; text-decoration: none; cursor: pointer; transition: filter .15s, background .15s; }
+.pay-btn { border: none; background: linear-gradient(135deg, var(--rose-deep), var(--gold)); color: var(--forest); }
+.pay-btn:hover { filter: brightness(1.08); }
+.pay-btn:disabled, .pay-btn-ghost:disabled { opacity: .55; cursor: not-allowed; filter: none; }
+.pay-btn-ghost { background: transparent; border: 1px solid var(--moss); color: var(--moss); }
+.pay-btn-ghost:hover { background: rgba(168,180,138,.12); }
+.pay-btn--sm, .pay-btn-ghost.pay-btn--sm { width: auto; min-height: 38px; padding: .4rem 1.1rem; font-size: .85rem; }
+.pay-actions { width: 100%; display: flex; flex-direction: column; gap: .75rem; }
+
+/* --- Phương thức thanh toán + logo payOS --- */
+.pay-method { display: flex; align-items: center; gap: 1rem; padding: .9rem 1rem; border: 1px solid var(--gold); background: rgba(203,164,107,.08); border-radius: 12px; }
+.pay-method-name { flex: 1; font-weight: 600; }
+.pay-method > .bi { color: var(--gold); font-size: 1.3rem; }
+.pay-method-icon { width: 44px; height: 44px; border: 1.5px solid var(--gold); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 1.4rem; flex: none; }
+.pay-logo { height: 30px; width: auto; display: block; }
+.pay-logo--lg { height: 46px; }
+.pay-brand { display: flex; justify-content: center; padding: .4rem 0; }
+
+/* --- Khung QR thanh toán --- */
+.pay-qr-wrap { display: flex; justify-content: center; }
+.pay-qr-box { background: #fff; padding: .75rem; border-radius: 10px; width: 224px; height: 224px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+.pay-qr-box img, .pay-qr-box canvas { max-width: 100%; height: auto; }
+.pay-qr-loading { color: #666; font-size: .85rem; }
+.pay-status { display: flex; align-items: center; justify-content: center; gap: .5rem; font-size: .9rem; color: var(--moss); }
+.pay-status-dot { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--gold); border-radius: 50%; animation: pay-spin 1s linear infinite; }
+
+/* --- Đồng hồ, thông báo --- */
+.pay-countdown { text-align: center; margin-bottom: 1.5rem; }
+.pay-countdown strong { display: block; font: 700 2.4rem monospace; color: var(--rose-deep); letter-spacing: 3px; }
+.pay-countdown span { font-size: .8rem; color: var(--moss); }
+.pay-alert { display: flex; gap: .75rem; align-items: flex-start; border: 1px solid var(--rose-deep); background: rgba(201,143,135,.12); padding: .8rem 1rem; border-radius: 8px; font-size: .9rem; }
+.pay-alert[hidden] { display: none; }
+.pay-alert--gold { border-color: var(--gold); background: rgba(203,164,107,.1); }
+.pay-alert .bi { flex: none; font-size: 1.1rem; }
+
+/* --- Trang trạng thái (thành công / chưa thành công / hết hạn) --- */
+.pay-state { display: flex; flex-direction: column; align-items: center; gap: .9rem; text-align: center; padding: 1rem 0 1.5rem; }
+.pay-state-icon { font-size: 4rem; line-height: 1; }
+.pay-state-icon--ok { color: var(--gold); }
+.pay-state-icon--error { color: var(--rose-deep); }
+.pay-state-icon--idle { color: var(--moss); }
+.pay-state-title { font-family: var(--font-display); font-size: 2rem; letter-spacing: .04em; margin: 0; }
+
+/* --- Vé tóm tắt --- */
+.pay-ticket-body { display: flex; align-items: center; gap: 1.25rem; }
+.pay-ticket-info { flex: 1; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.pay-ticket-code { font: 700 1.3rem monospace; letter-spacing: 2px; color: var(--gold); }
+.pay-qr { background: #fff; padding: .6rem; border-radius: 6px; flex: none; }
+
+/* --- Lịch sử --- */
+.pay-hist { display: flex; flex-direction: column; gap: .9rem; max-width: 1000px; margin: 0 auto; }
+.pay-hist-card { flex-direction: row; align-items: center; justify-content: space-between; gap: 1.25rem; padding: 1.25rem 1.5rem; }
+.pay-hist-main { flex: 1; min-width: 0; }
+.pay-hist-title { font-size: 1.1rem; font-weight: 600; margin: 0 0 .25rem; }
+.pay-hist-side { display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; flex: none; }
+.pay-hist-amount { font-size: 1.1rem; font-weight: 600; color: var(--rose-deep); }
+.pay-badge { font-size: .75rem; padding: .25rem .8rem; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+.pay-badge--paid { background: var(--gold); color: var(--forest); }
+.pay-badge--pending { border: 1px solid var(--moss); color: var(--moss); }
+.pay-badge--cancelled { border: 1px solid var(--line); color: var(--moss); opacity: .8; }
+
+/* --- Lớp phủ khi chuyển sang trang thanh toán --- */
+.pay-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 9999; justify-content: center; align-items: center; }
+.pay-overlay-box { background: var(--card); padding: 2.5rem; border-radius: 12px; text-align: center; }
+.pay-spinner { width: 46px; height: 46px; border: 4px solid var(--line); border-top-color: var(--gold); border-radius: 50%; animation: pay-spin 1s linear infinite; margin: 0 auto 1.25rem; }
+@keyframes pay-spin { to { transform: rotate(360deg); } }
+@keyframes pay-pulse { 50% { opacity: .5; } }
+
+/* --- Di động --- */
+@media (max-width: 640px) {
+    .pay-page { padding: 1.5rem 1rem 3rem; }
+    .pay-title { font-size: 1.7rem; margin-bottom: 1rem; }
+    .pay-grid { grid-template-columns: 1fr; gap: 1rem; }
+    .pay-card { padding: 1.1rem; }
+    .pay-steps { gap: .5rem; }
+    .pay-step-label { display: none; }
+    .pay-step.is-current .pay-step-label { display: inline; }
+    .pay-step-line { width: 18px; }
+    .pay-state-title { font-size: 1.6rem; }
+    .pay-summary--compact .pay-row { display: none; }
+    .pay-qr-box { width: 200px; height: 200px; }
+    .pay-ticket-body { flex-direction: column-reverse; align-items: stretch; text-align: left; }
+    .pay-qr { align-self: center; }
+    .pay-hist-card { flex-direction: column; align-items: stretch; }
+    .pay-hist-side { flex-direction: row; align-items: center; justify-content: space-between; }
+}

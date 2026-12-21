@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Đơn hàng hết hạn')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main class="page-layout">
+    <div class="pay-page pay-page--narrow">
+        <div class="pay-state">
+            <i class="bi bi-clock-history pay-state-icon pay-state-icon--idle" aria-hidden="true"></i>
+            <h1 class="pay-state-title">ĐƠN HÀNG ĐÃ HẾT HẠN</h1>
+            <p class="pay-muted">Ghế đã được nhả. Vui lòng đặt lại.</p>
+            <div class="pay-alert pay-alert--gold" th:if="${param.paid != null}">
+                <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                <span>Bạn đã chuyển tiền nhưng đơn đã hết hạn. Vui lòng liên hệ rạp để được hoàn tiền.</span>
+            </div>
+            <p class="pay-muted" th:if="${param.paid != null and order != null}">
+                Mã đơn: <strong th:text="${order.bookingCode}"></strong> ·
+                Số tiền đã chuyển: <strong th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + 'đ'"></strong>
+            </p>
+        </div>
+        <div class="pay-actions">
+            <a class="pay-btn" th:href="@{/movies}">Đặt vé lại</a>
+            <a class="pay-btn-ghost" th:href="@{/}">Về trang chủ</a>
+        </div>
+    </div>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

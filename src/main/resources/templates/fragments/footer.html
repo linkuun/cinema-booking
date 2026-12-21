@@ -1,0 +1,22 @@
+<footer xmlns:th="http://www.thymeleaf.org" th:fragment="footer">
+  <div class="footer-grid">
+    <div>
+      <h5 class="display" style="font-size:1.5rem; letter-spacing:0.02em;">Le Conte</h5>
+      <p style="max-width:280px; margin-top:0.6rem;">Một rạp chiếu phim nhỏ, nơi mỗi bộ phim là một câu chuyện cổ tích
+        được sống qua, không chỉ được kể lại.</p>
+    </div>
+    <div>
+      <h5>Liên hệ</h5>
+      <p>12 Đường Hoa Hồng, Hà Nội</p>
+      <p>Mở cửa 09:00 – 23:30 mỗi ngày</p>
+      <p>hello@leconte.cinema</p>
+      <p>024 3333 8888</p>
+    </div>
+    <div>
+      <h5>Khám phá</h5>
+      <a th:href="@{/movies}">Phim đang chiếu</a>
+      <a th:href="@{|/#rooms|}">Phòng chiếu</a>
+    </div>
+  </div>
+  <div class="footer-bottom">LE CONTE CINEMA — UN RÊVE QUE L'ON N'OUBLIE JAMAIS</div>
+</footer>

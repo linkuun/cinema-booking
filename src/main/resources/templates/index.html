@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Trang chủ')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+
+<main>
+<section class="screen active" id="screen-home">
+
+  <div class="hero">
+    <svg class="hero-rotunda" viewBox="0 0 400 700" xmlns="http://www.w3.org/2000/svg">
+      <!-- rotunda dome -->
+      <path d="M60,220 Q200,90 340,220" fill="none" stroke="#E4CD9C" stroke-width="2"/>
+      <path d="M75,235 Q200,120 325,235" fill="none" stroke="#E4CD9C" stroke-width="1.2" opacity="0.7"/>
+      <!-- columns -->
+      <line x1="90" y1="225" x2="90" y2="420" stroke="#E4CD9C" stroke-width="2"/>
+      <line x1="160" y1="215" x2="160" y2="430" stroke="#E4CD9C" stroke-width="2"/>
+      <line x1="240" y1="215" x2="240" y2="430" stroke="#E4CD9C" stroke-width="2"/>
+      <line x1="310" y1="225" x2="310" y2="420" stroke="#E4CD9C" stroke-width="2"/>
+      <!-- arches between columns -->
+      <path d="M90,270 Q125,230 160,270" fill="none" stroke="#E4CD9C" stroke-width="1.4" opacity="0.85"/>
+      <path d="M160,270 Q200,225 240,270" fill="none" stroke="#E4CD9C" stroke-width="1.4" opacity="0.85"/>
+      <path d="M240,270 Q275,230 310,270" fill="none" stroke="#E4CD9C" stroke-width="1.4" opacity="0.85"/>
+      <!-- base steps -->
+      <line x1="70" y1="430" x2="330" y2="430" stroke="#E4CD9C" stroke-width="2"/>
+      <line x1="60" y1="450" x2="340" y2="450" stroke="#E4CD9C" stroke-width="1.4" opacity="0.7"/>
+      <line x1="45" y1="470" x2="355" y2="470" stroke="#E4CD9C" stroke-width="1.2" opacity="0.55"/>
+      <!-- waterfall -->
+      <path d="M175,470 Q180,530 165,560 Q185,585 170,620 Q190,650 178,690" fill="none" stroke="#8FB5A8" stroke-width="1.6" opacity="0.6"/>
+      <path d="M210,470 Q215,540 200,575 Q220,600 205,640" fill="none" stroke="#8FB5A8" stroke-width="1.4" opacity="0.5"/>
+      <!-- climbing ivy -->
+      <path d="M90,420 C70,380 105,340 85,300 C65,260 100,230 90,225" fill="none" stroke="#7C8F6E" stroke-width="1.4" opacity="0.75"/>
+      <circle cx="86" cy="330" r="5" fill="#D9A2A0" opacity="0.9"/>
+      <circle cx="98" cy="290" r="4" fill="#D9A2A0" opacity="0.85"/>
+      <circle cx="78" cy="360" r="4.5" fill="#B97C7E" opacity="0.8"/>
+      <path d="M310,420 C332,375 300,335 320,295 C338,258 305,232 310,225" fill="none" stroke="#7C8F6E" stroke-width="1.4" opacity="0.75"/>
+      <circle cx="316" cy="325" r="5" fill="#D9A2A0" opacity="0.9"/>
+      <circle cx="302" cy="285" r="4" fill="#D9A2A0" opacity="0.85"/>
+      <circle cx="322" cy="355" r="4.5" fill="#B97C7E" opacity="0.8"/>
+      <path d="M200,205 C185,175 215,150 200,120 C185,95 215,75 205,55" fill="none" stroke="#7C8F6E" stroke-width="1.2" opacity="0.6"/>
+      <circle cx="204" cy="140" r="3.5" fill="#D9A2A0" opacity="0.65"/>
+      <!-- classical statue silhouette -->
+      <path d="M198,300 C192,290 206,285 200,275 C210,272 210,260 200,258 C190,260 190,272 200,275 C194,285 208,290 202,300 L204,340 L196,340 Z" fill="#E4CD9C" opacity="0.4"/>
+    </svg>
+    <div class="hero-content">
+      <p class="eyebrow">Le Conte</p>
+      <h1 class="hero-title">Một câu chuyện<br>chưa từng kể</h1>
+      <p class="hero-slogan script">Un rêve que l'on n'oublie jamais</p>
+      <div class="quick-book">
+        <select id="qb-movie">
+          <option value="">Chọn phim</option>
+          <option th:each="movie : ${nowShowing}" th:value="${movie.id}" th:text="${movie.title}"></option>
+        </select>
+        <button class="btn-gold" onclick="if(document.getElementById('qb-movie').value) window.location.href='/movies/'+document.getElementById('qb-movie').value;">Tìm suất chiếu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap section" id="now-showing">
+    <div class="section-head" style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+      <h2 class="section-title display" style="margin-bottom: 0;">Phim tại rạp</h2>
+      <div class="movie-tabs" style="display: flex; gap: 0.5rem;">
+        <button class="btn-tab active" onclick="filterMovies('now-showing-card', this)" style="padding: 0.5rem 1rem; border: none; background: transparent; color: var(--gold); font-weight: 600; font-size: 0.95rem; cursor: pointer; border-bottom: 2px solid var(--gold); transition: all 0.2s;">Đang chiếu</button>
+        <button class="btn-tab" onclick="filterMovies('coming-soon-card', this)" style="padding: 0.5rem 1rem; border: none; background: transparent; color: var(--moss); font-weight: 600; font-size: 0.95rem; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s;">Sắp chiếu</button>
+      </div>
+    </div>
+    <div class="movie-grid" id="movie-grid">
+      <a th:each="movie : ${nowShowing}" th:href="@{/movies/{id}(id=${movie.id})}" class="movie-card now-showing-card">
+        <div class="movie-poster">
+          <span class="movie-badge" th:text="${movie.ageRating}"></span>
+          <img th:src="${movie.posterUrl}" th:alt="${movie.title}">
+        </div>
+        <div class="movie-info">
+          <div class="movie-name display" th:text="${movie.title}"></div>
+          <div class="movie-meta"><span th:text="${movie.genre}"></span> · <span th:text="${movie.duration} + ' phút'"></span></div>
+          <div class="movie-cta">Đặt vé</div>
+        </div>
+      </a>
+      
+      <a th:each="movie : ${comingSoon}" th:href="@{/movies/{id}(id=${movie.id})}" class="movie-card coming-soon-card" style="display: none;">
+        <div class="movie-poster">
+          <span class="movie-badge" th:text="${movie.ageRating}"></span>
+          <img th:src="${movie.posterUrl}" th:alt="${movie.title}">
+        </div>
+        <div class="movie-info">
+          <div class="movie-name display" th:text="${movie.title}"></div>
+          <div class="movie-meta"><span th:text="${movie.genre}"></span> · <span th:text="'Khởi chiếu ' + ${#temporals.format(movie.releaseDate, 'dd/MM/yyyy')}"></span></div>
+          <button class="movie-cta" disabled>Sắp mở bán</button>
+        </div>
+      </a>
+    </div>
+    
+    <script>
+        function filterMovies(showClass, btn) {
+            // Update buttons
+            document.querySelectorAll('.btn-tab').forEach(b => {
+                b.classList.remove('active');
+                b.style.color = 'var(--moss)';
+                b.style.borderBottomColor = 'transparent';
+            });
+            btn.classList.add('active');
+            btn.style.color = 'var(--gold)';
+            btn.style.borderBottomColor = 'var(--gold)';
+            
+            // Show/hide cards
+            document.querySelectorAll('.now-showing-card').forEach(el => el.style.display = showClass === 'now-showing-card' ? 'flex' : 'none');
+            document.querySelectorAll('.coming-soon-card').forEach(el => el.style.display = showClass === 'coming-soon-card' ? 'flex' : 'none');
+        }
+    </script>
+    <div th:if="${#lists.isEmpty(nowShowing) and #lists.isEmpty(comingSoon)}" style="text-align:center;padding:3rem;color:var(--text-muted)">
+        Chưa có phim.
+    </div>
+  </div>
+
+  <div class="vine-divider">
+    <svg viewBox="0 0 1120 36" preserveAspectRatio="none"><path d="M0,18 Q140,4 280,18 T560,18 T840,18 T1120,18" fill="none" stroke="#7C8F6E" stroke-width="1.5"/>
+    <circle cx="140" cy="10" r="3" fill="#D9A2A0"/><circle cx="420" cy="26" r="3" fill="#D9A2A0"/>
+    <circle cx="700" cy="10" r="3" fill="#D9A2A0"/><circle cx="980" cy="26" r="3" fill="#D9A2A0"/></svg>
+  </div>
+
+  <div class="section section-alt" id="rooms">
+    <div class="wrap">
+      <p class="eyebrow" style="text-align:center;">Ba phòng chiếu</p>
+      <h2 class="section-title display" style="text-align:center; margin-bottom:0.6rem;">Mỗi phòng, một chương truyện</h2>
+      <p style="text-align:center; opacity:0.8; max-width:520px; margin:0 auto 2.6rem; font-style:italic;">Bắt đầu ở khu vườn, đắm chìm trong giấc mộng, và tỉnh lại giữa làn sương sớm.</p>
+      <div class="rooms-grid">
+        <div class="room-card jardin">
+          <svg class="room-orn" viewBox="0 0 44 44"><path d="M4,30 Q22,8 40,30" fill="none" stroke="#8FB5A8" stroke-width="1.6"/><line x1="8" y1="28" x2="8" y2="38" stroke="#8FB5A8" stroke-width="1.6"/><line x1="36" y1="28" x2="36" y2="38" stroke="#8FB5A8" stroke-width="1.6"/><line x1="4" y1="38" x2="40" y2="38" stroke="#8FB5A8" stroke-width="1.6"/></svg>
+          <div class="room-num script">I.</div>
+          <h3 class="display">Jardin</h3>
+          <div class="room-en">The Gate</div>
+          <p>Ánh sáng ban ngày dịu nhẹ, không gian mở như một khu vườn hé nắng — nơi bắt đầu mọi câu chuyện.</p>
+        </div>
+        <div class="room-card">
+          <svg class="room-orn" viewBox="0 0 44 44"><path d="M4,30 Q22,8 40,30" fill="none" stroke="#E4CD9C" stroke-width="1.6"/><line x1="8" y1="28" x2="8" y2="38" stroke="#E4CD9C" stroke-width="1.6"/><line x1="36" y1="28" x2="36" y2="38" stroke="#E4CD9C" stroke-width="1.6"/><line x1="4" y1="38" x2="40" y2="38" stroke="#E4CD9C" stroke-width="1.6"/></svg>
+          <div class="room-num script">II.</div>
+          <h3 class="display">Songe</h3>
+          <div class="room-en">The Heart</div>
+          <p>Phòng chiếu đắm chìm, âm thanh vòm và ánh sáng vàng champagne — nơi cảm xúc dâng cao nhất.</p>
+        </div>
+        <div class="room-card rosee">
+          <svg class="room-orn" viewBox="0 0 44 44"><path d="M4,30 Q22,8 40,30" fill="none" stroke="#D9A2A0" stroke-width="1.6"/><line x1="8" y1="28" x2="8" y2="38" stroke="#D9A2A0" stroke-width="1.6"/><line x1="36" y1="28" x2="36" y2="38" stroke="#D9A2A0" stroke-width="1.6"/><line x1="4" y1="38" x2="40" y2="38" stroke="#D9A2A0" stroke-width="1.6"/></svg>
+          <div class="room-num script">III.</div>
+          <h3 class="display">Rosée</h3>
+          <div class="room-en">The Dew</div>
+          <p>Không gian ấm áp, ghế êm dịu như sương sớm đọng trên cánh hoa — nơi dư âm bộ phim còn ở lại.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="vine-divider">
+    <svg viewBox="0 0 1120 36" preserveAspectRatio="none"><path d="M0,18 Q140,32 280,18 T560,18 T840,18 T1120,18" fill="none" stroke="#8FB5A8" stroke-width="1.5"/>
+    <circle cx="140" cy="26" r="3" fill="#E4CD9C"/><circle cx="420" cy="10" r="3" fill="#E4CD9C"/>
+    <circle cx="700" cy="26" r="3" fill="#E4CD9C"/><circle cx="980" cy="10" r="3" fill="#E4CD9C"/></svg>
+  </div>
+
+  <div class="wrap section" id="promo">
+    <div class="section-head"><h2 class="section-title display">Ưu đãi</h2></div>
+    <div class="promo-grid">
+      <div class="promo-card">
+        <div class="promo-banner" style="background:linear-gradient(135deg,#4C5A3B,#D9A2A0);"></div>
+        <div class="p-body"><h4>Thứ 4 vàng</h4><p>Giảm 30% giá vé cho tất cả suất chiếu vào thứ 4 hàng tuần.</p></div>
+      </div>
+      <div class="promo-card">
+        <div class="promo-banner" style="background:linear-gradient(135deg,#2A331F,#C3A06B);"></div>
+        <div class="p-body"><h4>Vé đôi Songe</h4><p>Mua 1 tặng 1 ghế đôi tại phòng Songe cho suất chiếu sau 20:00.</p></div>
+      </div>
+    </div>
+  </div>
+
+</section>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

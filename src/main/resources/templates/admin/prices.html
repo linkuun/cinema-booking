@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title></title>
+</head>
+
+<body>
+    <div th:replace="~{fragments/dashboard-layout-v2 :: layout(~{::main-content})}">
+        <th:block th:fragment="main-content">
+            <meta name="_csrf" th:content="${_csrf.token}">
+            <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+            <span th:if="${success}" th:attr="data-flash-success=${success}" style="display:none;"></span>
+            <span th:if="${error}" th:attr="data-flash-error=${error}" style="display:none;"></span>
+
+            <div class="adm-section-title">
+                <h2>Ma Trận Giá Vé (VNĐ)</h2>
+            </div>
+            <div class="adm-card" style="margin-bottom:24px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:20%">Loại Ghế \ Ngày</th>
+                            <th th:each="day : ${dayTypes}" style="text-align:center">
+                                <span th:if="${day.name()=='WEEKDAY'}">Ngày thường (T2-T6)</span>
+                                <span th:if="${day.name()=='WEEKEND'}">Cuối tuần (T7-CN)</span>
+                                <span th:if="${day.name()=='HOLIDAY'}">Ngày lễ</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="seat : ${seatTypes}">
+                            <td>
+                                <span th:if="${seat.name()=='NORMAL'}">Ghế Thường</span>
+                                <span th:if="${seat.name()=='VIP'}">Ghế VIP</span>
+                                <span th:if="${seat.name()=='COUPLE'}">Ghế đôi</span>
+                            </td>
+                            <td th:each="day : ${dayTypes}" style="text-align:center">
+                                <div class="adm-price-cell"
+                                    th:attr="data-seat=${seat.name()}, data-day=${day.name()},
+                                          data-price=${priceMatrix[seat] != null and priceMatrix[seat][day] != null ? priceMatrix[seat][day].price : 0}"
+                                    onclick="enableInlineEdit(this)">
+                                    <span class="adm-price-display">
+                                        <span th:if="${priceMatrix[seat] != null and priceMatrix[seat][day] != null}"
+                                            th:text="${#numbers.formatDecimal(priceMatrix[seat][day].price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                                        <span th:if="${priceMatrix[seat] == null or priceMatrix[seat][day] == null}"
+                                            style="color:var(--ink-faint)">Chưa đặt giá</span>
+                                    </span>
+                                    <div class="adm-price-edit">
+                                        <input type="number" min="1" class="inline-input">
+                                        <button type="button" class="adm-icon-btn confirm"
+                                            onclick="saveInlinePrice(event, this)"><i
+                                                class="bi bi-check-lg"></i></button>
+                                        <button type="button" class="adm-icon-btn cancel"
+                                            onclick="cancelInlineEdit(event, this)"><i class="bi bi-x-lg"></i></button>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="adm-section-title" style="justify-content:space-between; display:flex;">
+                <h2>Cấu Hình Khung Giờ</h2>
+                <button class="adm-btn adm-btn-primary" onclick="openSlotModal(null)"><i class="bi bi-plus-lg"></i>
+                    Thêm</button>
+            </div>
+            <div class="adm-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Loại ngày</th>
+                            <th>Loại khung giờ</th>
+                            <th>Khung giờ</th>
+                            <th style="width:90px;">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="s : ${timeSlots}">
+                            <td>
+                                <span th:if="${s.dayType.name()=='WEEKDAY'}">Ngày thường (T2-T6)</span>
+                                <span th:if="${s.dayType.name()=='WEEKEND'}">Cuối tuần (T7-CN)</span>
+                            </td>
+                            <td>
+                                <span class="adm-badge g1" th:if="${s.slotType.name()=='PRIME'}">Giờ vàng</span>
+                                <span class="adm-badge g2" th:if="${s.slotType.name()=='NORMAL'}">Giờ thường</span>
+                                <span class="adm-badge g3" th:if="${s.slotType.name()=='LOW'}">Giờ thấp điểm</span>
+                            </td>
+                            <td class="adm-mono"
+                                th:text="${#temporals.format(s.startTime, 'HH:mm')} + ' - ' + ${#temporals.format(s.endTime, 'HH:mm')}">
+                            </td>
+                            <td style="display:flex;gap:6px;">
+                                <button type="button" class="adm-btn adm-btn-secondary"
+                                    style="padding:5px 10px;font-size:12px;" th:attr="
+                                        data-id=${s.id},
+                                        data-daytype=${s.dayType.name()},
+                                        data-slottype=${s.slotType.name()},
+                                        data-start=${#temporals.format(s.startTime,'HH:mm')},
+                                        data-end=${#temporals.format(s.endTime,'HH:mm')}"
+                                    onclick="openSlotModal(this)"><i class="bi bi-pencil"></i></button>
+                                <form th:action="@{/admin/prices/timeslots/delete/{id}(id=${s.id})}" method="post"
+                                    onsubmit="return confirm('Xóa cấu hình này?')">
+                                    <button type="submit" class="adm-btn adm-btn-danger"
+                                        style="padding:5px 10px;font-size:12px;"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(timeSlots)}">
+                            <td colspan="4" style="text-align:center;color:var(--ink-faint);padding:20px;">Chưa có cấu
+                                hình nào</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ===== POPUP THÊM KHUNG GIỜ ===== -->
+            <div class="adm-modal-overlay" id="slot-modal-overlay" onclick="if(event.target===this) closeSlotModal()">
+                <div class="adm-modal-box">
+                    <div class="adm-modal-header">
+                        <h2 id="slot-modal-title" style="margin:0;font-size:1.2rem;">Thêm Cấu Hình Khung Giờ</h2>
+                        <button class="adm-modal-close" onclick="closeSlotModal()"><i class="bi bi-x-lg"></i></button>
+                    </div>
+                    <div class="adm-modal-tab-content active">
+                        <form id="slot-form" th:action="@{/admin/prices/timeslots/save}" method="post">
+                            <input type="hidden" name="id" id="slot-id">
+                            <div class="adm-form-group">
+                                <label>Loại ngày <span class="adm-required">*</span></label>
+                                <select name="dayType" id="slot-daytype" required>
+                                    <option value="WEEKDAY">Ngày thường (T2-T6)</option>
+                                    <option value="WEEKEND">Cuối tuần (T7-CN)</option>
+                                </select>
+                            </div>
+                            <div class="adm-form-group">
+                                <label>Loại khung giờ <span class="adm-required">*</span></label>
+                                <select name="slotType" id="slot-slottype" required>
+                                    <option value="PRIME">Giờ vàng</option>
+                                    <option value="NORMAL">Giờ thường</option>
+                                    <option value="LOW">Giờ thấp điểm</option>
+                                </select>
+                            </div>
+                            <div class="adm-form-grid">
+                                <div class="adm-form-group">
+                                    <label>Giờ bắt đầu <span class="adm-required">*</span></label>
+                                    <input name="startTime" id="slot-start" type="time" required>
+                                </div>
+                                <div class="adm-form-group">
+                                    <label>Giờ kết thúc <span class="adm-required">*</span></label>
+                                    <input name="endTime" id="slot-end" type="time" required>
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+                                <button type="button" class="adm-btn adm-btn-secondary"
+                                    onclick="closeSlotModal()">Hủy</button>
+                                <button type="submit" class="adm-btn adm-btn-primary">Lưu</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </th:block>
+    </div>
+
+    <script>
+        function openSlotModal(btn) {
+            const form = document.getElementById('slot-form');
+            form.reset();
+            if (btn) {
+                const d = btn.dataset;
+                document.getElementById('slot-modal-title').textContent = 'Sửa Cấu Hình Khung Giờ';
+                document.getElementById('slot-id').value = d.id;
+                document.getElementById('slot-daytype').value = d.daytype;
+                document.getElementById('slot-slottype').value = d.slottype;
+                document.getElementById('slot-start').value = d.start;
+                document.getElementById('slot-end').value = d.end;
+            } else {
+                document.getElementById('slot-modal-title').textContent = 'Thêm Cấu Hình Khung Giờ';
+                document.getElementById('slot-id').value = '';
+            }
+            document.getElementById('slot-modal-overlay').classList.add('open');
+        }
+        function closeSlotModal() { document.getElementById('slot-modal-overlay').classList.remove('open'); }
+
+        function enableInlineEdit(cell) {
+            if (cell.querySelector('.adm-price-edit').style.display === 'flex') return;
+            const price = cell.dataset.price;
+            cell.querySelector('.adm-price-display').style.display = 'none';
+            const editDiv = cell.querySelector('.adm-price-edit');
+            editDiv.style.display = 'flex';
+            const input = editDiv.querySelector('.inline-input');
+            // Bỏ số 0 mặc định — nếu chưa có giá thì để trống cho dễ gõ số mới
+            input.value = (price && price !== '0') ? price : '';
+            input.focus();
+        }
+
+        function cancelInlineEdit(e, btn) {
+            e.stopPropagation();
+            const cell = btn.closest('.adm-price-cell');
+            cell.querySelector('.adm-price-display').style.display = 'inline';
+            cell.querySelector('.adm-price-edit').style.display = 'none';
+        }
+
+        function saveInlinePrice(e, btn) {
+            e.stopPropagation();
+            const cell = btn.closest('.adm-price-cell');
+            const seatType = cell.dataset.seat;
+            const dayType = cell.dataset.day;
+            const newPrice = cell.querySelector('.inline-input').value;
+
+            if (!newPrice || isNaN(newPrice) || Number(newPrice) <= 0) {
+                showToast('Giá vé phải là số lớn hơn 0', 'error');
+                return;
+            }
+
+            const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+            const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
+            const formData = new URLSearchParams();
+            formData.append('seatType', seatType);
+            formData.append('dayType', dayType);
+            formData.append('price', newPrice);
+
+            fetch('/admin/prices/inline-update', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    [csrfHeader]: csrfToken
+                },
+                body: formData.toString()
+            }).then(async res => {
+                if (res.ok) {
+                    cell.dataset.price = newPrice;
+                    cell.querySelector('.adm-price-display').innerHTML = new Intl.NumberFormat('vi-VN').format(newPrice) + ' đ';
+                    cancelInlineEdit(e, btn);
+                    showToast('Đã cập nhật giá!', 'success');
+                } else {
+                    const data = await res.json().catch(() => ({}));
+                    showToast(data.error || 'Có lỗi xảy ra khi lưu giá', 'error');
+                }
+            }).catch(() => {
+                showToast('Có lỗi mạng', 'error');
+            });
+        }
+
+        // Bấm Enter trong ô sửa giá = xác nhận lưu (giống bấm nút ✔)
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeSlotModal();
+            if (e.key === 'Enter' && e.target.classList.contains('inline-input')) {
+                e.preventDefault();
+                const cell = e.target.closest('.adm-price-cell');
+                const confirmBtn = cell.querySelector('.adm-icon-btn.confirm');
+                saveInlinePrice(e, confirmBtn);
+            }
+        });
+    </script>
+</body>
+
+</html>

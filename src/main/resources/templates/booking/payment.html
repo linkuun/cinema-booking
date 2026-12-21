@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Thanh toán')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main class="page-layout">
+    <div class="pay-page">
+        <div th:replace="~{fragments/payment :: steps(3)}"></div>
+
+        <!-- Lần thanh toán trước chưa thành công (khách hủy trên payOS): thử lại -->
+        <th:block th:if="${paymentError != null}">
+            <div class="pay-page--narrow" style="margin: 0 auto;">
+                <div class="pay-state">
+                    <i class="bi bi-x-circle pay-state-icon pay-state-icon--error" aria-hidden="true"></i>
+                    <h1 class="pay-state-title">THANH TOÁN CHƯA THÀNH CÔNG</h1>
+                    <p class="pay-muted" th:text="${paymentError}">Lý do</p>
+                    <div class="pay-countdown" style="margin: .5rem 0 0;">
+                        <strong id="countdown-timer">05:00</strong>
+                        <span>Thời gian còn lại để thử lại</span>
+                    </div>
+                </div>
+                <div id="pay-error" class="pay-alert" role="alert" hidden><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span></span></div>
+                <div class="pay-actions" style="margin-top: 1rem;">
+                    <a class="pay-btn" th:href="@{/booking/payment/{id}(id=${order.id})}">Thử lại</a>
+                    <button type="button" id="btn-cancel" class="pay-btn-ghost" onclick="cancelPayment()">Hủy đơn hàng</button>
+                </div>
+            </div>
+        </th:block>
+
+        <!-- Thanh toán bằng mã QR -->
+        <th:block th:if="${paymentError == null}">
+            <h1 class="pay-title" style="margin-bottom: .5rem;">THANH TOÁN</h1>
+            <div class="pay-countdown">
+                <strong id="countdown-timer">05:00</strong>
+                <span>Giữ ghế còn lại</span>
+            </div>
+
+            <div class="pay-grid">
+                <section class="pay-card pay-summary--compact">
+                    <h3 class="pay-card-title">Đơn hàng</h3>
+                    <h2 class="pay-movie" th:if="${movie != null}" th:text="${movie.title}">Movie</h2>
+                    <div class="pay-row" th:if="${showtime != null}"><span>Suất chiếu</span><span th:text="${#temporals.format(showtime.startTime, 'dd/MM/yyyy')} + ' · ' + ${#temporals.format(showtime.startTime, 'HH:mm')}"></span></div>
+                    <div class="pay-row" th:if="${showtime != null}"><span>Phòng</span><span th:text="${showtime.room.name}"></span></div>
+                    <div class="pay-row"><span>Ghế</span><span><th:block th:each="ticket, iter : ${tickets}"><span th:text="${ticket.seat.rowLabel + ticket.seat.colLabel}"></span><span th:if="${!iter.last}">, </span></th:block></span></div>
+                    <div class="pay-total"><span>Tổng tiền</span><strong th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + 'đ'"></strong></div>
+                    <div class="pay-code">Mã đơn: <strong th:text="${order.bookingCode}">LCA4R8QY</strong></div>
+                </section>
+
+                <section class="pay-card">
+                    <h3 class="pay-card-title">Quét mã để thanh toán</h3>
+
+                    <div class="pay-alert" th:if="${!payosConfigured and !mockPaymentEnabled}">
+                        <i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>Chưa cấu hình payOS. Vui lòng liên hệ quản trị viên.</span>
+                    </div>
+
+                    <div th:if="${payosConfigured}">
+                        <div class="pay-qr-wrap"><div id="qr-box" class="pay-qr-box"><span class="pay-qr-loading">Đang tạo mã QR...</span></div></div>
+                        <div class="pay-status" style="margin-top: 1rem;"><span class="pay-status-dot"></span><span id="pay-status-text">Đang chờ thanh toán</span></div>
+                    </div>
+                    <div id="pay-error" class="pay-alert" role="alert" hidden><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span></span></div>
+
+                    <div class="pay-spacer"></div>
+                    <a id="btn-checkout" class="pay-btn-ghost" href="#" hidden>Mở trang thanh toán</a>
+                    <button type="button" id="btn-mock" class="pay-btn-ghost" onclick="payWithMock()" th:if="${mockPaymentEnabled}">Thanh toán thử (chế độ dev)</button>
+                    <button type="button" id="btn-cancel" class="pay-btn-ghost" onclick="cancelPayment()">Hủy đơn hàng</button>
+                </section>
+            </div>
+        </th:block>
+    </div>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script th:inline="javascript">
+    const ORDER_ID = /*[[${order.id}]]*/ 0;
+    const REMAINING_SECONDS = /*[[${remainingSeconds}]]*/ 0;
+</script>
+<script th:src="@{/js/payment.js}"></script>
+</body>
+</html>

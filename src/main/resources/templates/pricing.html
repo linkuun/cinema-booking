@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Bảng giá')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main class="page-layout">
+    <div class="wrap">
+        <h1 class="page-title display" style="text-align:center; margin-top: 3rem; margin-bottom: 3rem;">BẢNG GIÁ VÉ</h1>
+        
+        <div class="pricing-container fade-in-up" style="margin-bottom: 5rem;">
+            <div class="pricing-table-wrapper" style="max-width: 900px; margin: 0 auto; border: 1px solid var(--gold); border-radius: 20px; overflow: hidden; background: var(--sand); box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
+                <table class="pricing-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                        <tr style="background: var(--forest); color: var(--gold);">
+                            <th style="padding: 1.5rem; border-bottom: 1px solid var(--gold); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.9rem; color: var(--gold);">Loại ghế</th>
+                            <th style="padding: 1.5rem; border-bottom: 1px solid var(--gold); font-size: 1.1rem; color: var(--gold);">Ngày thường <br><small style="font-weight:normal; opacity:0.8; font-size: 0.8rem;">(T2-T6)</small></th>
+                            <th style="padding: 1.5rem; border-bottom: 1px solid var(--gold); font-size: 1.1rem; color: var(--gold);">Cuối tuần <br><small style="font-weight:normal; opacity:0.8; font-size: 0.8rem;">(T7-CN)</small></th>
+                            <th style="padding: 1.5rem; border-bottom: 1px solid var(--gold); font-size: 1.1rem; color: var(--gold);">Ngày Lễ / Tết</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 1.5rem; border-bottom: 1px solid rgba(232,225,204,0.15); font-weight: 600; color: var(--gold); font-size: 1.1rem;">Ghế Thường</td>
+                            <td style="padding: 1.5rem; border-bottom: 1px solid rgba(232,225,204,0.15); font-weight: 500;">75.000 VNĐ</td>
+                            <td style="padding: 1.5rem; border-bottom: 1px solid rgba(232,225,204,0.15); font-weight: 500;">90.000 VNĐ</td>
+                            <td style="padding: 1.5rem; border-bottom: 1px solid rgba(232,225,204,0.15); font-weight: 500;">100.000 VNĐ</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 1.5rem; border-bottom: 1px solid rgba(232,225,204,0.15); font-weight: 600; color: var(--gold); font-size: 1.1rem;">Ghế VIP</td>
+                            <td style="padding: 1.5rem; border-bottom: 1px solid rgba(232,225,204,0.15); font-weight: 500;">100.000 VNĐ</td>
+                            <td style="padding: 1.5rem; border-bottom: 1px solid rgba(232,225,204,0.15); font-weight: 500;">120.000 VNĐ</td>
+                            <td style="padding: 1.5rem; border-bottom: 1px solid rgba(232,225,204,0.15); font-weight: 500;">130.000 VNĐ</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 1.5rem; border-bottom: none; font-weight: 600; color: var(--gold); font-size: 1.1rem;">Ghế đôi</td>
+                            <td style="padding: 1.5rem; border-bottom: none; font-weight: 500;">150.000 VNĐ</td>
+                            <td style="padding: 1.5rem; border-bottom: none; font-weight: 500;">180.000 VNĐ</td>
+                            <td style="padding: 1.5rem; border-bottom: none; font-weight: 500;">200.000 VNĐ</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div style="text-align: left; max-width: 900px; margin: 2rem auto 0; color: var(--moss); font-size: 0.95rem; line-height: 1.8;">
+                <ul style="list-style-type: none; padding-left: 0; margin: 0;">
+                    <li>- Vui lòng cung cấp giấy tờ chứng minh độ tuổi hoặc các trường hợp đặc biệt khi mua vé;</li>
+                    <li>- Ngày lễ: Tết Dương lịch, Tết Nguyên Đán, Giỗ tổ Hùng Vương, 30/04, 01/05, Quốc khánh;</li>
+                    <li>- Thành viên được tích điểm theo các cấp độ, dùng để thanh toán cho vé hoặc F&B.</li>
+                </ul>
+                <div style="margin-top: 1rem; font-style: italic; opacity: 0.8; text-align: center;">
+                    * Giá vé đã bao gồm thuế GTGT (VAT).<br>
+                    * Không áp dụng đồng thời với các chương trình khuyến mãi khác trừ khi có thông báo cụ thể.
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

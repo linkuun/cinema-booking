@@ -1,0 +1,370 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="content">
+
+    <!-- ===== POPUP THÊM PHIM MỚI ===== -->
+    <div class="adm-modal-overlay" id="add-movie-overlay" onclick="if(event.target===this) closeAddModal()">
+        <div class="adm-modal-box">
+            <div class="adm-modal-header">
+                <h2 style="margin:0;font-size:1.2rem;">Thêm Phim Mới</h2>
+                <button class="adm-modal-close" onclick="closeAddModal()"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="adm-modal-tab-content active">
+                <form th:action="@{/admin/movies/save}" method="post" enctype="multipart/form-data">
+                    <div class="adm-form-grid">
+                        <div class="adm-form-group span2">
+                            <label>Tên phim <span class="adm-required">*</span></label>
+                            <input name="title" required>
+                        </div>
+                        <div class="adm-form-group">
+                            <label>Thời lượng (phút) <span class="adm-required">*</span></label>
+                            <input name="duration" type="number" required>
+                        </div>
+                        <div class="adm-form-group">
+                            <label>Độ tuổi <span class="adm-required">*</span></label>
+                            <select name="ageRating" required>
+                                <option value="P">P – Mọi lứa tuổi</option>
+                                <option value="K">K – Dưới 13 (có PH)</option>
+                                <option value="T13">T13 – Từ 13+</option>
+                                <option value="T16">T16 – Từ 16+</option>
+                                <option value="T18">T18 – Từ 18+</option>
+                            </select>
+                        </div>
+                        <div class="adm-form-group">
+                            <label>Thể loại</label>
+                            <input name="genre" placeholder="Hành động, Hài...">
+                        </div>
+                        <div class="adm-form-group">
+                            <label>Đạo diễn <span class="adm-required">*</span></label>
+                            <input name="director" required>
+                        </div>
+                        <div class="adm-form-group">
+                            <label>Diễn viên <span class="adm-required">*</span></label>
+                            <input name="actors" required>
+                        </div>
+                        <div class="adm-form-group">
+                            <label>Ngày chiếu <span class="adm-required">*</span></label>
+                            <input name="releaseDate" type="date" required>
+                        </div>
+                        <div class="adm-form-group">
+                            <label>Ngày kết thúc</label>
+                            <input name="endDate" type="date">
+                        </div>
+                        <div class="adm-form-group span2">
+                            <label>Poster (tối đa 10 MB) <span class="adm-required">*</span></label>
+                            <input type="file" id="add-poster-file" name="poster" accept="image/jpeg,image/png"
+                                style="display:none;" onchange="showChosenFile(this, 'add-poster-name')">
+                            <div style="display:flex;gap:10px;align-items:center;">
+                                <label for="add-poster-file" class="adm-btn adm-btn-secondary"
+                                    style="cursor:pointer;margin:0;">Chọn tệp ảnh</label>
+                                <span id="add-poster-name" style="font-size:12.5px;color:var(--ink-faint);">Chưa chọn
+                                    tệp (JPG, PNG)</span>
+                            </div>
+                        </div>
+                        <div class="adm-form-group span2">
+                            <label>Trailer URL</label>
+                            <input name="trailerUrl" placeholder="https://www.youtube.com/embed/...">
+                        </div>
+                        <div class="adm-form-group span2">
+                            <label>Mô tả</label>
+                            <textarea name="description" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+                        <button type="button" class="adm-btn adm-btn-secondary" onclick="closeAddModal()">Hủy</button>
+                        <button type="submit" class="adm-btn adm-btn-primary">Lưu phim</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== POPUP CHI TIẾT PHIM ===== -->
+    <div class="adm-modal-overlay" id="detail-overlay" onclick="if(event.target===this) closeDetail()">
+        <div class="adm-modal-box">
+            <div class="adm-modal-header">
+                <div>
+                    <div style="font-size:10px;letter-spacing:0.1em;color:var(--ink-faint);margin-bottom:3px;">CHI TIẾT
+                        PHIM</div>
+                    <h2 id="detail-title" style="margin:0;font-size:1.15rem;"></h2>
+                </div>
+                <button class="adm-modal-close" onclick="closeDetail()"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="adm-modal-tabs">
+                <button class="adm-modal-tab active" onclick="switchTab('tab-info', this)"><i
+                        class="bi bi-pencil-square"></i> Sửa thông tin</button>
+                <button class="adm-modal-tab" onclick="switchTab('tab-history', this)"><i
+                        class="bi bi-clock-history"></i> Lịch sử nhóm</button>
+                <button class="adm-modal-tab danger" onclick="switchTab('tab-delete', this)"><i class="bi bi-trash"></i>
+                    Xóa phim</button>
+            </div>
+
+            <!-- TAB 1: SỬA -->
+            <div id="tab-info" class="adm-modal-tab-content active">
+                <div style="display:flex;gap:14px;margin-bottom:14px;">
+                    <img id="detail-poster-img" src="" alt=""
+                        style="width:70px;height:98px;object-fit:cover;border-radius:6px;border:1px solid var(--border);flex-shrink:0;"
+                        onerror="this.style.display='none'">
+                    <div style="flex:1;">
+                        <div class="adm-form-group" style="margin-bottom:8px;">
+                            <label>Poster (tối đa 10 MB)</label>
+                            <input type="file" id="edit-poster-file" name="poster" form="movie-edit-form"
+                                accept="image/jpeg,image/png" style="display:none;"
+                                onchange="showChosenFile(this, 'edit-poster-name', 'detail-poster-img')">
+                            <div style="display:flex;gap:10px;align-items:center;">
+                                <label for="edit-poster-file" class="adm-btn adm-btn-secondary"
+                                    style="cursor:pointer;margin:0;">Đổi tệp</label>
+                                <span id="edit-poster-name"
+                                    style="font-size:12.5px;color:var(--ink-faint);word-break:break-all;"></span>
+                            </div>
+                        </div>
+                        <div class="adm-form-group" style="margin-bottom:0;">
+                            <label>Trailer URL</label>
+                            <input id="edit-trailer">
+                        </div>
+                    </div>
+                </div>
+                <form id="movie-edit-form" th:action="@{/admin/movies/save}" method="post"
+                    enctype="multipart/form-data">
+                    <input type="hidden" id="edit-id" name="id">
+                    <input type="hidden" id="edit-trailer-hidden" name="trailerUrl">
+                    <div class="adm-form-grid">
+                        <div class="adm-form-group span2">
+                            <label>Tên phim <span class="adm-required">*</span></label>
+                            <input id="edit-title" name="title" required>
+                        </div>
+                        <div class="adm-form-group">
+                            <label>Thời lượng (phút) <span class="adm-required">*</span></label>
+                            <input id="edit-duration" name="duration" type="number" required>
+                        </div>
+                        <div class="adm-form-group">
+                            <label>Độ tuổi <span class="adm-required">*</span></label>
+                            <select id="edit-age" name="ageRating" required>
+                                <option value="P">P – Mọi lứa tuổi</option>
+                                <option value="K">K – Dưới 13 (có PH)</option>
+                                <option value="T13">T13 – Từ 13+</option>
+                                <option value="T16">T16 – Từ 16+</option>
+                                <option value="T18">T18 – Từ 18+</option>
+                            </select>
+                        </div>
+                        <div class="adm-form-group">
+                            <label>Thể loại</label>
+                            <input id="edit-genre" name="genre">
+                        </div>
+                        <div class="adm-form-group">
+                            <label>Đạo diễn <span class="adm-required">*</span></label>
+                            <input id="edit-director" name="director" required>
+                        </div>
+                        <div class="adm-form-group">
+                            <label>Diễn viên <span class="adm-required">*</span></label>
+                            <input id="edit-actors" name="actors" required>
+                        </div>
+                        <div class="adm-form-group">
+                            <label>Ngày chiếu <span class="adm-required">*</span></label>
+                            <input id="edit-release" name="releaseDate" type="date" required>
+                        </div>
+                        <div class="adm-form-group">
+                            <label>Ngày kết thúc</label>
+                            <input id="edit-enddate" name="endDate" type="date">
+                        </div>
+                        <div class="adm-form-group span2">
+                            <label>Mô tả</label>
+                            <textarea id="edit-description" name="description" rows="4"></textarea>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+                        <button type="button" class="adm-btn adm-btn-secondary" onclick="closeDetail()">Hủy</button>
+                        <button type="submit" class="adm-btn adm-btn-primary" onclick="syncHiddenFields()">Lưu thay
+                            đổi</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- TAB 2: LỊCH SỬ -->
+            <div id="tab-history" class="adm-modal-tab-content">
+                <div id="history-loading" style="text-align:center;padding:2rem;color:var(--ink-faint);">Đang tải...
+                </div>
+                <table id="history-table-wrap" style="display:none;">
+                    <thead>
+                        <tr>
+                            <th>Thời điểm</th>
+                            <th>Nhóm cũ</th>
+                            <th>Nhóm mới</th>
+                            <th>Lý do</th>
+                            <th>Lấp đầy</th>
+                            <th>Người thực hiện</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-tbody"></tbody>
+                </table>
+            </div>
+
+            <!-- TAB 3: XOÁ -->
+            <div id="tab-delete" class="adm-modal-tab-content">
+                <div
+                    style="text-align:center;padding:1.5rem 1rem;background:var(--danger-soft);border:1px solid var(--danger);border-radius:10px;">
+                    <i class="bi bi-exclamation-triangle" style="font-size:2rem;color:var(--danger);"></i>
+                    <h3 style="margin:0.75rem 0 0.5rem;color:var(--danger);">Xóa phim này?</h3>
+                    <p style="color:var(--ink-soft);font-size:0.85rem;margin-bottom:1.2rem;">
+                        Hành động này sẽ xóa vĩnh viễn phim <strong id="delete-movie-name"></strong> cùng toàn bộ lịch
+                        sử nhóm liên quan. Không thể hoàn tác.
+                    </p>
+                    <form id="delete-movie-form" method="post">
+                        <button type="submit" class="adm-btn adm-btn-danger"
+                            style="width:100%;justify-content:center;padding:10px;">
+                            Xác nhận xóa phim
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        const CTX_PATH = /*[[@{/}]]*/ '/';
+
+        function openAddModal() { document.getElementById('add-movie-overlay').classList.add('open'); }
+        function closeAddModal() { document.getElementById('add-movie-overlay').classList.remove('open'); }
+
+        function openDetail(btn) {
+            const d = btn.dataset;
+            document.getElementById('detail-title').textContent = d.title || '';
+            document.getElementById('edit-id').value = d.id || '';
+            document.getElementById('edit-title').value = d.title || '';
+            document.getElementById('edit-duration').value = d.duration || '';
+            document.getElementById('edit-genre').value = d.genre || '';
+            document.getElementById('edit-director').value = d.director || '';
+            document.getElementById('edit-actors').value = d.actors || '';
+            document.getElementById('edit-release').value = d.release || '';
+            document.getElementById('edit-enddate').value = d.enddate || '';
+            document.getElementById('edit-description').value = d.description || '';
+            document.getElementById('edit-poster-file').value = '';
+            document.getElementById('edit-poster-name').textContent = d.poster ? 'Tệp hiện tại: ' + fileNameOf(d.poster) : 'Chưa có poster';
+            document.getElementById('edit-trailer').value = d.trailer || '';
+
+            const ageSelect = document.getElementById('edit-age');
+            for (let opt of ageSelect.options) opt.selected = (opt.value === d.age);
+
+            const img = document.getElementById('detail-poster-img');
+            img.src = d.poster || '';
+            img.style.display = d.poster ? 'block' : 'none';
+
+            document.getElementById('delete-movie-name').textContent = d.title || '';
+            document.getElementById('delete-movie-form').action = CTX_PATH + 'admin/movies/delete/' + d.id;
+
+            document.querySelectorAll('.adm-modal-tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-info').classList.add('active');
+            document.querySelectorAll('.adm-modal-tab').forEach((t, i) => t.classList.toggle('active', i === 0));
+
+            document.getElementById('detail-overlay').classList.add('open');
+        }
+
+        function closeDetail() { document.getElementById('detail-overlay').classList.remove('open'); }
+
+        function switchTab(tabId, btnEl) {
+            document.querySelectorAll('.adm-modal-tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.adm-modal-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btnEl.classList.add('active');
+            if (tabId === 'tab-history') loadHistory();
+        }
+
+        function fileNameOf(url) {
+            const clean = (url || '').split('?')[0];
+            return clean.substring(clean.lastIndexOf('/') + 1);
+        }
+
+        // Hiển thị tên tệp vừa chọn (và xem trước ảnh khi sửa phim)
+        function showChosenFile(input, nameElId, previewImgId) {
+            const f = input.files && input.files[0];
+            document.getElementById(nameElId).textContent = f ? f.name : 'Chưa chọn tệp (JPG, PNG)';
+            if (f && previewImgId) {
+                const img = document.getElementById(previewImgId);
+                img.src = URL.createObjectURL(f);
+                img.style.display = 'block';
+            }
+        }
+
+        function syncHiddenFields() {
+            document.getElementById('edit-trailer-hidden').value = document.getElementById('edit-trailer').value;
+        }
+
+        function loadHistory() {
+            const movieId = document.getElementById('edit-id').value;
+            if (!movieId) return;
+            const loading = document.getElementById('history-loading');
+            const tableWrap = document.getElementById('history-table-wrap');
+            const tbody = document.getElementById('history-tbody');
+            loading.style.display = 'block';
+            tableWrap.style.display = 'none';
+            tbody.innerHTML = '';
+
+            fetch(CTX_PATH + 'admin/movies/' + movieId + '/history')
+                .then(res => res.json())
+                .then(data => {
+                    loading.style.display = 'none';
+                    tableWrap.style.display = 'table';
+                    if (data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--ink-faint);">Chưa có lịch sử thay đổi</td></tr>';
+                    } else {
+                        data.forEach(h => {
+                            tbody.innerHTML += `<tr>
+                            <td>${new Date(h.changedAt).toLocaleString('vi-VN')}</td>
+                            <td>${h.previousGroup != null ? 'Nhóm ' + h.previousGroup : '—'}</td>
+                            <td style="font-weight:600;">Nhóm ${h.newGroup}</td>
+                            <td>${h.reason || '—'}</td>
+                            <td>${h.occupancy != null ? Number(h.occupancy).toFixed(2) + '%' : '—'}</td>
+                            <td>${h.changedBy}</td>
+                        </tr>`;
+                        });
+                    }
+                })
+                .catch(() => { loading.textContent = 'Không thể tải lịch sử.'; });
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') { closeDetail(); closeAddModal(); }
+        });
+
+        function showFieldError(field, message) {
+            field.classList.add('adm-field-error');
+            let msg = field.parentElement.querySelector('.adm-field-error-msg');
+            if (!msg) {
+                msg = document.createElement('div');
+                msg.className = 'adm-field-error-msg';
+                field.parentElement.appendChild(msg);
+            }
+            msg.textContent = message;
+        }
+
+        function clearFieldError(field) {
+            field.classList.remove('adm-field-error');
+            const msg = field.parentElement.querySelector('.adm-field-error-msg');
+            if (msg) msg.remove();
+        }
+
+        function attachValidation(form) {
+            form.setAttribute('novalidate', 'novalidate');
+            form.querySelectorAll('[required]').forEach(field => {
+                field.addEventListener('input', () => clearFieldError(field));
+                field.addEventListener('change', () => clearFieldError(field));
+            });
+            form.addEventListener('submit', e => {
+                let valid = true;
+                let firstInvalid = null;
+                form.querySelectorAll('[required]').forEach(field => {
+                    clearFieldError(field);
+                    if (!field.value || !field.value.trim()) {
+                        showFieldError(field, 'Trường này bắt buộc nhập');
+                        valid = false;
+                        if (!firstInvalid) firstInvalid = field;
+                    }
+                });
+                if (!valid) {
+                    e.preventDefault();
+                    firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+        }
+
+        document.querySelectorAll('#add-movie-overlay form, #movie-edit-form').forEach(attachValidation);
+    </script>
+</div>

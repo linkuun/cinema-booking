@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Đặt vé thành công')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main class="page-layout">
+    <div class="pay-page pay-page--narrow">
+        <div th:replace="~{fragments/payment :: steps(4)}"></div>
+        <div class="pay-state">
+            <i class="bi bi-check-circle pay-state-icon pay-state-icon--ok" aria-hidden="true"></i>
+            <h1 class="pay-state-title">THANH TOÁN THÀNH CÔNG</h1>
+        </div>
+
+        <section class="pay-card" th:if="${order != null}">
+            <div class="pay-ticket-body">
+                <div class="pay-ticket-info">
+                    <h2 class="pay-movie" th:if="${movie != null}" th:text="${movie.title}">Movie</h2>
+                    <div class="pay-muted" th:if="${showtime != null}" th:text="${#temporals.format(showtime.startTime, 'dd/MM/yyyy')} + ' · ' + ${#temporals.format(showtime.startTime, 'HH:mm')} + ' · ' + ${showtime.room.name}"></div>
+                    <div class="pay-muted">Ghế: <th:block th:each="ticket, iter : ${tickets}"><span th:text="${ticket.seat.rowLabel + ticket.seat.colLabel}"></span><span th:if="${!iter.last}">, </span></th:block></div>
+                    <div class="pay-muted">Tổng tiền: <strong style="color: var(--rose-deep);" th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + 'đ'"></strong></div>
+                    <div class="pay-muted" style="margin-top: .5rem;">Mã đặt vé</div>
+                    <div class="pay-ticket-code" th:text="${order.bookingCode}">LCA4R8QY</div>
+                </div>
+                <div class="pay-qr"><div id="qr-code"></div></div>
+            </div>
+        </section>
+
+        <div class="pay-actions" style="margin-top: 1.5rem;" th:if="${order != null}">
+            <a class="pay-btn" th:href="@{/booking/ticket/{id}(id=${order.id})}">Xem vé điện tử</a>
+            <a class="pay-btn-ghost" th:href="@{/}">Về trang chủ</a>
+        </div>
+    </div>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function () {
+        const bookingCode = /*[[${order.bookingCode}]]*/ '';
+        const box = document.getElementById('qr-code');
+        if (!bookingCode) {
+            box.innerHTML = '<p style="color:#900;font-size:0.8rem;padding:1rem;">Đơn này chưa có mã đặt vé.</p>';
+            return;
+        }
+        new QRCode(box, {
+            text: bookingCode,
+            width: 132,
+            height: 132,
+            colorDark: '#33301F',
+            colorLight: '#FFFFFF',
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    });
+</script>
+</body>
+</html>

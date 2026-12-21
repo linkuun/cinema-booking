@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Lịch sử đặt vé')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<main class="page-layout">
+    <div class="pay-page">
+        <h1 class="pay-title">LỊCH SỬ ĐẶT VÉ</h1>
+
+        <div class="pay-hist">
+            <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+            <div class="pay-alert pay-alert--gold" th:if="${error != null}">
+                <i class="bi bi-exclamation-circle" aria-hidden="true"></i><span th:text="${error}"></span>
+            </div>
+
+            <article class="pay-card pay-hist-card" th:each="order : ${orders}" th:with="tickets=${orderTicketsMap.get(order.id)}">
+                <div class="pay-hist-main">
+                    <h3 class="pay-hist-title" th:if="${tickets != null and !tickets.isEmpty()}" th:text="${tickets.get(0).showtime.movie.title}">Phim</h3>
+                    <div class="pay-muted">
+                        <span th:text="${order.bookingCode != null ? order.bookingCode : '#' + order.id}">LCA4R8QY</span>
+                        <th:block th:if="${tickets != null and !tickets.isEmpty()}"> · <span th:text="${#temporals.format(tickets.get(0).showtime.startTime, 'dd/MM HH:mm')}"></span> · <th:block th:each="ticket, iter : ${tickets}"><span th:text="${ticket.seat.rowLabel + ticket.seat.colLabel}"></span><span th:if="${!iter.last}">, </span></th:block></th:block>
+                    </div>
+                </div>
+                <div class="pay-hist-side">
+                    <span class="pay-hist-amount" th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                    <span class="pay-badge pay-badge--paid" th:if="${order.paymentStatus.name() == 'PAID'}">Đã thanh toán</span>
+                    <span class="pay-badge pay-badge--pending" th:if="${order.paymentStatus.name() == 'PENDING'}">Chờ thanh toán</span>
+                    <span class="pay-badge pay-badge--cancelled" th:if="${order.paymentStatus.name() == 'CANCELLED'}">Đã hủy</span>
+                    <a class="pay-btn-ghost pay-btn--sm" th:if="${order.paymentStatus.name() == 'PAID'}" th:href="@{/booking/ticket/{id}(id=${order.id})}">Xem vé</a>
+                    <a class="pay-btn pay-btn--sm" th:if="${order.paymentStatus.name() == 'PENDING' and order.createdAt.plusMinutes(T(com.cinema.booking.service.OrderService).PAYMENT_WINDOW_MINUTES).isAfter(#temporals.createNow())}" th:href="@{/booking/payment/{id}(id=${order.id})}">Thanh toán</a>
+                    <a class="pay-btn-ghost pay-btn--sm"
+                       th:if="${order.paymentStatus.name() == 'CANCELLED' and tickets != null and !tickets.isEmpty() and tickets.get(0).showtime.status.name() == 'SCHEDULED' and tickets.get(0).showtime.startTime.isAfter(#temporals.createNow()) and tickets.get(0).showtime.movie.status.name() != 'ENDED'}"
+                       th:href="@{/booking/seats/{id}(id=${tickets.get(0).showtime.id})}">Đặt lại</a>
+                </div>
+            </article>
+
+            <div th:if="${#lists.isEmpty(orders)}" class="pay-state">
+                <i class="bi bi-ticket-perforated pay-state-icon pay-state-icon--idle" aria-hidden="true"></i>
+                <p class="pay-muted" style="font-size: 1.1rem;">Bạn chưa có vé nào.</p>
+                <a class="pay-btn pay-btn--sm" th:href="@{/movies}">Đặt vé ngay</a>
+            </div>
+        </div>
+    </div>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

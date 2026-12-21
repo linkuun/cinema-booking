@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/header :: head('Vé điện tử')}"></head>
+
+<body>
+    <nav th:replace="~{fragments/header :: navbar}"></nav>
+    <main class="page-layout" style="min-height: 60vh; padding-top: 4rem; padding-bottom: 5rem;">
+        <div class="wrap" style="max-width: 550px; margin: 0 auto;">
+
+            <!-- Vé điện tử -->
+            <div id="ticket-card"
+                style="background: var(--card); border: 2px solid var(--gold); border-radius: 8px; overflow: hidden; box-shadow: 0 15px 40px rgba(0,0,0,0.1);">
+
+                <!-- Header vé -->
+                <div style="background: var(--forest); color: var(--ivory-2); padding: 2rem; text-align: center;">
+                    <p
+                        style="font-size: 0.85rem; letter-spacing: 3px; text-transform: uppercase; opacity: 0.8; margin-bottom: 0.3rem;">
+                        Le Conte Cinema</p>
+                    <h1 class="display" style="font-size: 2rem; margin: 0;">VÉ XEM PHIM</h1>
+                </div>
+
+                <!-- Đường cắt xé vé -->
+                <div style="position: relative; height: 24px; background: var(--card);">
+                    <div
+                        style="position: absolute; width: 24px; height: 24px; background: var(--sand); border-radius: 50%; left: -12px; top: 0; border-right: 2px solid var(--gold);">
+                    </div>
+                    <div
+                        style="position: absolute; width: 24px; height: 24px; background: var(--sand); border-radius: 50%; right: -12px; top: 0; border-left: 2px solid var(--gold);">
+                    </div>
+                    <div
+                        style="position: absolute; top: 12px; left: 20px; right: 20px; border-top: 2px dashed var(--gold);">
+                    </div>
+                </div>
+
+                <!-- Nội dung vé -->
+                <div style="padding: 2rem 2.5rem;">
+
+                    <!-- Tên phim -->
+                    <h2 style="font-family: var(--font-display); font-size: 1.6rem; color: var(--gold); text-align: center; margin-bottom: 2rem;"
+                        th:if="${movie != null}" th:text="${movie.title}">Tên phim</h2>
+
+                    <!-- Thông tin chi tiết -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+                        <div th:if="${showtime != null}">
+                            <p
+                                style="font-size: 0.75rem; color: var(--moss); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.3rem;">
+                                Ngày chiếu</p>
+                            <p style="font-weight: 600; font-size: 1.1rem;"
+                                th:text="${#temporals.format(showtime.startTime, 'dd/MM/yyyy')}"></p>
+                        </div>
+                        <div th:if="${showtime != null}">
+                            <p
+                                style="font-size: 0.75rem; color: var(--moss); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.3rem;">
+                                Suất chiếu</p>
+                            <p style="font-weight: 600; font-size: 1.1rem;"
+                                th:text="${#temporals.format(showtime.startTime, 'HH:mm')}"></p>
+                        </div>
+                        <div th:if="${room != null}">
+                            <p
+                                style="font-size: 0.75rem; color: var(--moss); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.3rem;">
+                                Phòng chiếu</p>
+                            <p style="font-weight: 600; font-size: 1.1rem;" th:text="${room.name}"></p>
+                        </div>
+                        <div>
+                            <p
+                                style="font-size: 0.75rem; color: var(--moss); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.3rem;">
+                                Số ghế</p>
+                            <p style="font-weight: 600; font-size: 1.1rem;">
+                                <th:block th:each="ticket, iter : ${tickets}">
+                                    <span th:text="${ticket.seat.rowLabel + ticket.seat.colLabel}"></span><span
+                                        th:if="${!iter.last}">, </span>
+                                </th:block>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Tổng tiền -->
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 2px solid var(--gold);">
+                        <span style="font-size: 1.1rem; font-weight: 600;">Tổng tiền</span>
+                        <span style="font-size: 1.5rem; font-weight: 700; color: var(--rose-deep);"
+                            th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                    </div>
+
+                    <!-- Đường cắt thứ 2 -->
+                    <div style="position: relative; height: 1px; margin: 2rem -2.5rem;">
+                        <div
+                            style="position: absolute; width: 24px; height: 24px; background: var(--sand); border-radius: 50%; left: -12px; top: -12px; border-right: 2px solid var(--gold);">
+                        </div>
+                        <div
+                            style="position: absolute; width: 24px; height: 24px; background: var(--sand); border-radius: 50%; right: -12px; top: -12px; border-left: 2px solid var(--gold);">
+                        </div>
+                        <div
+                            style="position: absolute; top: 0; left: 20px; right: 20px; border-top: 2px dashed var(--gold);">
+                        </div>
+                    </div>
+
+                    <!-- QR Code -->
+                    <div style="text-align: center; margin-top: 2rem;">
+                        <div id="qr-code"
+                            style="display: inline-block; padding: 1rem; background: white; border-radius: 4px; border: 1px solid var(--line);">
+                        </div>
+                        <p style="font-family: monospace; font-size: 1.3rem; letter-spacing: 4px; margin-top: 1rem; color: var(--gold); font-weight: 700;"
+                            th:text="${order.bookingCode}">LCA4R8QY</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dải vé để IN — mỗi ghế 1 cuống, dùng chung 1 QR/mã đặt vé, đúng phong cách vé trên web -->
+            <div id="print-tickets" style="display:none;">
+                <div class="print-stub" th:each="ticket : ${tickets}">
+                    <div class="print-stub-header">
+                        <p class="print-stub-brand">LE CONTE CINEMA</p>
+                        <p class="print-stub-title">VÉ XEM PHIM</p>
+                    </div>
+                    <div class="print-stub-body">
+                        <p class="print-stub-movie" th:if="${movie != null}" th:text="${movie.title}">Tên phim</p>
+                        <div class="print-stub-grid">
+                            <div th:if="${showtime != null}">
+                                <p class="print-stub-label">Ngày chiếu</p>
+                                <p class="print-stub-value"
+                                    th:text="${#temporals.format(showtime.startTime, 'dd/MM/yyyy')}"></p>
+                            </div>
+                            <div th:if="${showtime != null}">
+                                <p class="print-stub-label">Suất chiếu</p>
+                                <p class="print-stub-value" th:text="${#temporals.format(showtime.startTime, 'HH:mm')}">
+                                </p>
+                            </div>
+                            <div th:if="${room != null}">
+                                <p class="print-stub-label">Phòng chiếu</p>
+                                <p class="print-stub-value" th:text="${room.name}"></p>
+                            </div>
+                            <div>
+                                <p class="print-stub-label">Số ghế</p>
+                                <p class="print-stub-value" th:text="${ticket.seat.rowLabel + ticket.seat.colLabel}">
+                                </p>
+                            </div>
+                        </div>
+                        <div class="print-stub-total">
+                            <span>Giá vé</span>
+                            <span
+                                th:text="${#numbers.formatDecimal(ticket.priceAtPurchase, 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                        </div>
+                        <div class="print-stub-cut"></div>
+                        <div class="print-stub-qr" th:id="'qr-print-' + ${ticket.id}"></div>
+                        <p class="print-stub-code" th:text="${order.bookingCode}">LCA4R8QY</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nút hành động -->
+            <div style="display: flex; gap: 1rem; margin-top: 2.5rem; justify-content: center;">
+                <button onclick="window.print()"
+                    style="padding: 1rem 2rem; border: 1px solid var(--moss); color: var(--moss); background: transparent; border-radius: 4px; cursor: pointer; font-size: 0.95rem;">🖨️
+                    In vé</button>
+                <a th:href="@{/booking/history}" class="btn-gold"
+                    style="padding: 1rem 2rem; border-radius: 4px; text-decoration: none; font-size: 0.95rem;">📋 Vé của
+                    tôi</a>
+                <a th:href="@{/}"
+                    style="padding: 1rem 2rem; border: 1px solid var(--moss); color: var(--moss); text-decoration: none; border-radius: 4px; font-size: 0.95rem;">🏠
+                    Trang chủ</a>
+            </div>
+        </div>
+    </main>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <!-- QR Code JS Library (CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function () {
+            const bookingCode = /*[[${order.bookingCode}]]*/ '';
+            if (!bookingCode) {
+                console.error('order.bookingCode rỗng/null — kiểm tra OrderService.');
+                document.getElementById('qr-code').innerHTML = '<p style="color:#900;font-size:0.75rem;padding:0.5rem;">Thiếu mã đơn</p>';
+                return;
+            }
+
+            // QR chính hiển thị trên màn hình
+            new QRCode(document.getElementById('qr-code'), {
+                text: bookingCode,
+                width: 180,
+                height: 180,
+                colorDark: '#33301F',
+                colorLight: '#FFFFFF',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+
+            // QR lặp lại cho từng cuống vé khi in — cùng nội dung bookingCode
+            document.querySelectorAll('.print-stub-qr').forEach(function (el) {
+                new QRCode(el, {
+                    text: bookingCode,
+                    width: 90,
+                    height: 90,
+                    colorDark: '#000000',
+                    colorLight: '#FFFFFF',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            });
+        });
+    </script>
+
+    <!-- Print styles -->
+    <style>
+        .print-stub {
+            display: none;
+        }
+
+        @media print {
+            html {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            body {
+                background: #fff !important;
+            }
+
+            @page {
+                size: A4 landscape;
+                margin: 10mm;
+            }
+
+            header,
+            footer,
+            #ticket-card,
+            main>.wrap>div:last-of-type {
+                display: none !important;
+            }
+
+            main {
+                padding: 0 !important;
+                min-height: 0 !important;
+            }
+
+            #print-tickets {
+                display: flex !important;
+                justify-content: center;
+                width: 100%;
+                gap: 4mm;
+            }
+
+            .print-stub {
+                display: block !important;
+                width: 62mm;
+                background: #fff;
+                border: 1.5px solid #000;
+                border-radius: 6px;
+                overflow: hidden;
+                page-break-inside: avoid;
+                color: #000;
+            }
+
+            .print-stub-header {
+                background: #fff;
+                color: #000;
+                text-align: center;
+                padding: 4mm 3mm 3mm;
+                border-bottom: 1.5px solid #000;
+            }
+
+            .print-stub-brand {
+                font-family: 'Be Vietnam Pro', Arial, sans-serif;
+                font-size: 6.5pt;
+                letter-spacing: 2px;
+                text-transform: uppercase;
+                opacity: 0.85;
+                margin: 0 0 1mm 0;
+            }
+
+            .print-stub-title {
+                font-family: 'Be Vietnam Pro', Arial, sans-serif;
+                font-weight: 700;
+                font-size: 13pt;
+                margin: 0;
+            }
+
+            .print-stub-body {
+                padding: 3mm;
+                text-align: center;
+            }
+
+            .print-stub-movie {
+                font-family: 'Be Vietnam Pro', Arial, sans-serif;
+                color: #000;
+                font-size: 12pt;
+                font-weight: 700;
+                margin: 0 0 3mm 0;
+            }
+
+            .print-stub-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 2mm 3mm;
+                text-align: left;
+                margin-bottom: 3mm;
+            }
+
+            .print-stub-label {
+                font-family: 'Be Vietnam Pro', Arial, sans-serif;
+                font-size: 6pt;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                color: #555;
+                margin: 0 0 0.5mm 0;
+            }
+
+            .print-stub-value {
+                font-family: 'Be Vietnam Pro', Arial, sans-serif;
+                font-size: 8.5pt;
+                font-weight: 700;
+                margin: 0;
+                color: #000;
+            }
+
+            .print-stub-total {
+                display: flex;
+                justify-content: space-between;
+                border-top: 1px solid #000;
+                padding-top: 2mm;
+                font-family: 'Be Vietnam Pro', Arial, sans-serif;
+                font-size: 8.5pt;
+                font-weight: 700;
+                color: #000;
+            }
+
+            .print-stub-divider {
+                border-top: 1px dashed #000;
+                margin: 3mm 0;
+            }
+
+            .print-stub-qr {
+                display: inline-block;
+                background: #fff;
+                padding: 2mm;
+                border: 1px solid #000;
+                border-radius: 3px;
+                margin: 3mm 0 2mm;
+            }
+
+            .print-stub-code {
+                font-family: 'Courier New', monospace;
+                font-size: 8pt;
+                letter-spacing: 2px;
+                color: #000;
+                font-weight: 700;
+                margin: 0;
+            }
+        }
+    </style>
+</body>
+
+</html>
